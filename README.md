@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="SpotGear/Assets.xcassets/AppIcon.appiconset/AppIcon.png" width="112" alt="SpotGear app icon">
+  <img src="Docs/app-icon.png" width="112" alt="SpotGear app icon">
 </p>
 
 <h1 align="center">SpotGear</h1>
