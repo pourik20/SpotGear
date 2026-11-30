@@ -17,21 +17,18 @@ struct SpotCardView: View {
                 HStack(alignment: .firstTextBaseline, spacing: Spacing.small) {
                     Text(verbatim: spot.displayTitle)
                         .font(.pixelHeadline)
+                        .lineLimit(2, reservesSpace: true)
                         .foregroundStyle(spot.identity == nil ? Theme.textSecondary : Theme.text)
                     Spacer(minLength: 0)
                     if spot.isFavorite {
                         PixelSprite(art: .heart)
                     }
                 }
-                if let detail = spot.identity?.detail {
-                    Text(verbatim: detail)
-                        .font(.subheadline)
-                        .foregroundStyle(Theme.textSecondary)
-                }
-                Text(spot.displayDate, format: .dateTime.day().month().year())
-                    .font(.caption)
+                Text(verbatim: spot.identity?.detail ?? "")
+                    .font(.subheadline)
                     .foregroundStyle(Theme.textSecondary)
-                RarityBadge(rarity: spot.rewardRarity, xp: spot.facts.xp)
+                    .lineLimit(1, reservesSpace: true)
+                CardRarityBadge(rarity: spot.rewardRarity)
             }
             .padding(Spacing.medium)
         }
@@ -58,12 +55,7 @@ struct SpotCardView: View {
     private var accessibilitySummary: String {
         var parts = [spot.displayTitle]
         if let detail = spot.identity?.detail { parts.append(detail) }
-        let date = spot.displayDate.formatted(date: .long, time: .omitted)
-        parts.append(spot.observedAt == nil
-            ? String(localized: "added \(date)")
-            : String(localized: "spotted \(date)"))
         if spot.isFavorite { parts.append(String(localized: "favorite")) }
-        parts.append(String(localized: "\(spot.facts.xp) XP"))
         parts.append(rarityAccessibilityTitle)
         return parts.joined(separator: ", ")
     }

@@ -10,9 +10,6 @@
     "%lld of %lld XP" : {
 
     },
-    "%lld XP" : {
-
-    },
     "A rough estimate from Apple Intelligence on your device. It may be inaccurate." : {
 
     },
@@ -41,9 +38,6 @@
 
     },
     "Add to Favorites" : {
-
-    },
-    "added %@" : {
 
     },
     "Added to Collection" : {
@@ -552,9 +546,6 @@
 
     },
     "Spotted" : {
-
-    },
-    "spotted %@" : {
 
     },
     "Spotter" : {
