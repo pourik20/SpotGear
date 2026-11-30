@@ -50,8 +50,7 @@ struct RegionConfirmView: View {
                     if case .success(let identity?) = IdentityValidation.validate(input) {
                         VehicleInsightPanel(
                             identity: identity,
-                            catalog: session.catalog,
-                            priceClassifier: session.priceClassifier
+                            prices: session.prices
                         )
                     }
                 }

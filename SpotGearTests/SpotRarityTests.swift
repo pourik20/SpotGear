@@ -30,13 +30,6 @@ struct SpotRarityTests {
 struct RewardPersistenceTests {
     private let identity = VehicleIdentity(make: "Test", model: "Car", generation: "I")
 
-    private func catalog(upper: Int) -> VehicleCatalog {
-        VehicleCatalog(entries: [CatalogEntry(
-            make: "Test", model: "Car", generation: "I", from: 2000, to: 2010,
-            body: "coupe", powertrain: "petrol", powerKW: [100, 200], priceCZK: [100_000, upper]
-        )])
-    }
-
     private func insertLegacySpot(in container: ModelContainer) throws -> UUID {
         let spot = Spot(id: UUID(), createdAt: .now, observedAt: nil)
         spot.identityStatusRaw = IdentityStatus.userConfirmed.rawValue
@@ -48,40 +41,46 @@ struct RewardPersistenceTests {
         return spot.id
     }
 
-    @Test func upperPriceIsSnapshottedAndSurvivesCatalogUpdatesAndReopening() throws {
+    @Test func upperPriceIsSnapshottedAndSurvivesNewEstimatesAndReopening() throws {
         let storeURL = makeTemporaryDirectory().appendingPathComponent("Rewards.store")
         let id: UUID
         do {
             let container = try PersistenceController.makeContainer(storeURL: storeURL)
             id = try insertLegacySpot(in: container)
-            _ = try SwiftDataSpotRepository(container: container, catalog: catalog(upper: 2_000_000))
+            let repository = try SwiftDataSpotRepository(container: container)
+            try repository.updateIdentity(spotID: id, identity: identity, source: .manual, estimatedPriceCZK: 100_000...2_000_000)
             let spot = try #require(try container.mainContext.fetch(FetchDescriptor<Spot>()).first)
             #expect(spot.rewardPriceUpperCZK == 2_000_000)
             #expect(spot.rewardRarity == .epic)
             #expect(spot.facts.xp == 200)
         }
         let reopened = try PersistenceController.makeContainer(storeURL: storeURL)
-        let repository = try SwiftDataSpotRepository(container: reopened, catalog: catalog(upper: 20_000_000))
+        let repository = try SwiftDataSpotRepository(container: reopened)
         let spot = try #require(try reopened.mainContext.fetch(FetchDescriptor<Spot>()).first)
         #expect(spot.id == id)
+        #expect(spot.estimatedPriceCZK == 100_000...2_000_000)
         #expect(spot.rewardPriceUpperCZK == 2_000_000)
         #expect(spot.rewardRarity == .epic)
         #expect(spot.facts.xp == 200)
-        try repository.updateIdentity(spotID: id, identity: identity, source: .manual)
+        try repository.updateIdentity(spotID: id, identity: identity, source: .manual, estimatedPriceCZK: 100_000...20_000_000)
+        #expect(spot.rewardPriceUpperCZK == 2_000_000)
+        #expect(spot.estimatedPriceCZK == 100_000...2_000_000)
+        try repository.savePriceEstimate(spotID: id, identity: identity, price: 5_000_000...10_000_000)
+        #expect(spot.estimatedPriceCZK == 5_000_000...10_000_000)
         #expect(spot.rewardPriceUpperCZK == 2_000_000)
         try repository.updateNote(spotID: id, note: "A note")
         try repository.setFavorite(spotID: id, isFavorite: true)
         #expect(spot.facts.xp == 200)
     }
 
-    @Test func unknownRewardIsUpgradedWhenCatalogEntryBecomesAvailable() throws {
+    @Test func unknownRewardIsUpgradedWhenAnEstimateIsSaved() throws {
         let container = try PersistenceController.makeInMemoryContainer()
-        _ = try insertLegacySpot(in: container)
-        _ = try SwiftDataSpotRepository(container: container, catalog: VehicleCatalog(entries: []))
+        let id = try insertLegacySpot(in: container)
+        let repository = try SwiftDataSpotRepository(container: container)
         let spot = try #require(try container.mainContext.fetch(FetchDescriptor<Spot>()).first)
         #expect(spot.rewardRarity == .unknown)
         #expect(spot.facts.xp == 25)
-        _ = try SwiftDataSpotRepository(container: container, catalog: catalog(upper: 750_000))
+        try repository.updateIdentity(spotID: id, identity: identity, source: .manual, estimatedPriceCZK: 100_000...750_000)
         #expect(spot.rewardRarity == .rare)
         #expect(spot.facts.xp == 100)
     }
@@ -89,7 +88,8 @@ struct RewardPersistenceTests {
     @Test func identityCorrectionRecalculatesRewardAndFailedSaveRollsBack() throws {
         let container = try PersistenceController.makeInMemoryContainer()
         let id = try insertLegacySpot(in: container)
-        let repository = try SwiftDataSpotRepository(container: container, catalog: catalog(upper: 5_000_000))
+        let repository = try SwiftDataSpotRepository(container: container)
+        try repository.updateIdentity(spotID: id, identity: identity, source: .manual, estimatedPriceCZK: 100_000...5_000_000)
         let spot = try #require(try container.mainContext.fetch(FetchDescriptor<Spot>()).first)
         repository.beforeSave = { throw CocoaError(.fileWriteOutOfSpace) }
         #expect(throws: CocoaError.self) {
@@ -103,7 +103,7 @@ struct RewardPersistenceTests {
         #expect(spot.rewardRarity == .unknown)
         #expect(spot.rewardPriceUpperCZK == nil)
         #expect(spot.facts.xp == 25)
-        try repository.updateIdentity(spotID: id, identity: identity, source: .manual)
+        try repository.updateIdentity(spotID: id, identity: identity, source: .manual, estimatedPriceCZK: 100_000...5_000_000)
         #expect(spot.rewardRarity == .legendary)
         #expect(spot.facts.xp == 400)
     }
@@ -137,7 +137,7 @@ struct RewardPersistenceTests {
             try context.save()
         }
         let migrated = try PersistenceController.makeContainer(storeURL: storeURL)
-        _ = try SwiftDataSpotRepository(container: migrated, catalog: catalog(upper: 750_000))
+        _ = try SwiftDataSpotRepository(container: migrated)
         let spot = try #require(try migrated.mainContext.fetch(FetchDescriptor<Spot>()).first)
         #expect(spot.id == id)
         #expect(spot.note == "Original note")
@@ -145,7 +145,7 @@ struct RewardPersistenceTests {
         #expect(spot.identity == identity)
         #expect(spot.primaryPhoto?.thumbnailPath == "thumb.jpg")
         #expect(spot.primaryPhoto?.photoAsset?.relativePath == "source.jpg")
-        #expect(spot.rewardRarity == .rare)
-        #expect(spot.facts.xp == 100)
+        #expect(spot.rewardRarity == .unknown)
+        #expect(spot.facts.xp == 25)
     }
 }

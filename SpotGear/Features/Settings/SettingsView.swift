@@ -2,12 +2,24 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(AppServices.self) private var services
+    @AppStorage(PriceCurrency.preferenceKey) private var currency: PriceCurrency = .eur
     @State private var confirmsDeleteAll = false
     @State private var deleteFailed = false
     @State private var isDeleting = false
 
     var body: some View {
         Form {
+            Section {
+                Picker("Currency", selection: $currency) {
+                    ForEach(PriceCurrency.allCases, id: \.self) { currency in
+                        Text(verbatim: currency.rawValue).tag(currency)
+                    }
+                }
+            } footer: {
+                Text("Currency conversions use approximate offline rates.")
+            }
+            .listRowBackground(Theme.panel)
+
             Section("Offline by Design") {
                 Text("SpotGear works without an internet connection, account, or server. Your photos and collection are stored and processed on this device.")
             }

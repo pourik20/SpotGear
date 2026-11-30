@@ -125,14 +125,17 @@ enum SchemaV1: VersionedSchema {
     }
 }
 
-typealias PhotoAsset = SchemaV2.PhotoAsset
-typealias Spot = SchemaV2.Spot
-typealias SpotPhoto = SchemaV2.SpotPhoto
-typealias IdentificationAttempt = SchemaV2.IdentificationAttempt
+typealias PhotoAsset = SchemaV3.PhotoAsset
+typealias Spot = SchemaV3.Spot
+typealias SpotPhoto = SchemaV3.SpotPhoto
+typealias IdentificationAttempt = SchemaV3.IdentificationAttempt
 
 enum SpotGearMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [SchemaV1.self, SchemaV2.self] }
+    static var schemas: [any VersionedSchema.Type] { [SchemaV1.self, SchemaV2.self, SchemaV3.self] }
     static var stages: [MigrationStage] {
-        [.lightweight(fromVersion: SchemaV1.self, toVersion: SchemaV2.self)]
+        [
+            .lightweight(fromVersion: SchemaV1.self, toVersion: SchemaV2.self),
+            .lightweight(fromVersion: SchemaV2.self, toVersion: SchemaV3.self)
+        ]
     }
 }

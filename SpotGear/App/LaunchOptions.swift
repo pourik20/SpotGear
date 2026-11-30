@@ -8,6 +8,7 @@ struct LaunchOptions {
     var usesFakeDetector = false
     /// UI tests and the unit test host run without the system model so results stay deterministic.
     var usesSystemModel = true
+    var usesFakePriceEstimator = false
     var failsFirstSave = false
     var offersTestPhotos = false
 
@@ -26,6 +27,7 @@ struct LaunchOptions {
         }
         options.usesFakeIdentifier = arguments.contains("-ui-fake-identifier")
         options.usesFakeDetector = arguments.contains("-ui-fake-detector")
+        options.usesFakePriceEstimator = isUITest && arguments.contains("-ui-fake-price")
         options.failsFirstSave = arguments.contains("-ui-fail-first-save")
         return options
         #else
@@ -51,8 +53,11 @@ struct LaunchOptions {
         return VisionVehicleDetector()
     }
 
-    func makePriceClassifier() -> any VehiclePriceClassifier {
-        usesSystemModel ? SystemModelPriceClassifier() : NoPriceClassifier()
+    func makePriceEstimator() -> any VehiclePriceEstimator {
+        #if DEBUG
+        if usesFakePriceEstimator { return FakeVehiclePriceEstimator() }
+        #endif
+        return usesSystemModel ? SystemModelPriceEstimator() : NoPriceEstimator()
     }
 
     func makeSaveFault() -> (() throws -> Void)? {

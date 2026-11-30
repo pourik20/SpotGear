@@ -3,6 +3,7 @@ import SwiftData
 
 enum RepositoryError: Error, Equatable {
     case spotNotFound
+    case identityChanged
     case cutoutUnavailable
     case invalidBatch
 }
@@ -12,19 +13,14 @@ enum RepositoryError: Error, Equatable {
 @MainActor
 final class SwiftDataSpotRepository: SpotRepository {
     let context: ModelContext
-    private let catalog: VehicleCatalog
     /// Fault injection for tests and debug launch arguments; runs right before each save.
     var beforeSave: (() throws -> Void)?
 
-    init(container: ModelContainer, catalog: VehicleCatalog = .bundled()) throws {
-        self.catalog = catalog
+    init(container: ModelContainer) throws {
         context = container.mainContext
         context.autosaveEnabled = false
-        // Snapshot migrated spots once. Only unresolved rewards may pick up new catalog entries.
-        for spot in try context.fetch(FetchDescriptor<Spot>()) {
-            if spot.rewardXP == nil || (spot.rewardPriceUpperCZK == nil && catalog.insight(for: spot.identity) != nil) {
-                snapshotReward(for: spot)
-            }
+        for spot in try context.fetch(FetchDescriptor<Spot>(predicate: #Predicate { $0.rewardXP == nil })) {
+            snapshotReward(for: spot, upperPrice: spot.rewardPriceUpperCZK)
         }
         if context.hasChanges { try commit() }
     }
@@ -52,7 +48,8 @@ final class SwiftDataSpotRepository: SpotRepository {
         for record in batch.spots {
             let spot = Spot(id: record.spotID, createdAt: record.createdAt, observedAt: record.observedAt)
             apply(identity: record.identity, source: record.identitySource, confirmedAt: record.confirmedAt, to: spot)
-            snapshotReward(for: spot)
+            spot.estimatedPriceCZK = record.identity == nil ? nil : record.estimatedPriceCZK
+            snapshotReward(for: spot, upperPrice: spot.estimatedPriceCZK?.upperBound)
             context.insert(spot)
 
             let photo = SpotPhoto(
@@ -90,12 +87,27 @@ final class SwiftDataSpotRepository: SpotRepository {
         return .saved
     }
 
-    func updateIdentity(spotID: UUID, identity: VehicleIdentity?, source: IdentitySource) throws {
+    func updateIdentity(spotID: UUID, identity: VehicleIdentity?, source: IdentitySource, estimatedPriceCZK: ClosedRange<Int>? = nil) throws {
         let spot = try fetchSpot(spotID)
         let identityChanged = spot.identity != identity
         apply(identity: identity, source: identity == nil ? nil : source, confirmedAt: Date(), to: spot)
-        if identityChanged { snapshotReward(for: spot) }
+        if identityChanged || spot.estimatedPriceCZK == nil {
+            spot.estimatedPriceCZK = identity == nil ? nil : estimatedPriceCZK
+        }
+        if identityChanged || spot.rewardPriceUpperCZK == nil {
+            snapshotReward(for: spot, upperPrice: spot.estimatedPriceCZK?.upperBound)
+        }
         spot.updatedAt = Date()
+        try commit()
+    }
+
+    func savePriceEstimate(spotID: UUID, identity: VehicleIdentity, price: ClosedRange<Int>) throws {
+        let spot = try fetchSpot(spotID)
+        guard spot.identity == identity else { throw RepositoryError.identityChanged }
+        spot.estimatedPriceCZK = price
+        if spot.rewardPriceUpperCZK == nil {
+            snapshotReward(for: spot, upperPrice: price.upperBound)
+        }
         try commit()
     }
 
@@ -192,8 +204,7 @@ final class SwiftDataSpotRepository: SpotRepository {
         }
     }
 
-    private func snapshotReward(for spot: Spot) {
-        let upperPrice = catalog.insight(for: spot.identity)?.priceCZK.upperBound
+    private func snapshotReward(for spot: Spot, upperPrice: Int?) {
         let rarity = SpotRarity(upperPriceCZK: upperPrice)
         spot.rewardPriceUpperCZK = upperPrice
         spot.rewardRarityRaw = rarity.rawValue

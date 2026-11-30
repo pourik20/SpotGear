@@ -25,7 +25,11 @@ private struct SpotDetailContent: View {
 
     @Environment(AppServices.self) private var services
     @Environment(\.dismiss) private var dismiss
+    @AppStorage(PriceCurrency.preferenceKey) private var currency: PriceCurrency = .eur
+    @Environment(\.locale) private var locale
     @State private var note = ""
+    @State private var isEstimatingPrice = false
+    @State private var priceEstimateFailed = false
     @State private var editsIdentity = false
     @State private var confirmsDelete = false
     @State private var errorMessage: String?
@@ -36,13 +40,8 @@ private struct SpotDetailContent: View {
             VStack(alignment: .leading, spacing: Spacing.large) {
                 cardPanel
                 identityPanel
-                if let identity = spot.identity {
-                    VehicleInsightPanel(
-                        identity: identity,
-                        catalog: services.catalog,
-                        priceClassifier: services.priceClassifier,
-                        showsRewardPreview: false
-                    )
+                if let identity = spot.identity, identity.model != nil {
+                    pricePanel(identity)
                 }
                 explorationPanel
                 datesPanel
@@ -146,6 +145,62 @@ private struct SpotDetailContent: View {
         .pixelPanel()
     }
 
+    private func pricePanel(_ identity: VehicleIdentity) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.medium) {
+            PixelSectionTitle("Estimated Used Price")
+            if let price = spot.estimatedPriceCZK {
+                Text(verbatim: currency.format(price, locale: locale))
+                    .font(.pixelHeadline)
+                    .foregroundStyle(Theme.gold)
+                    .accessibilityIdentifier("insight.price")
+                Text("A rough estimate from Apple Intelligence on your device. It may be inaccurate.")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.textSecondary)
+            } else {
+                Text("This spot has no saved price estimate.")
+                    .foregroundStyle(Theme.textSecondary)
+            }
+
+            Button {
+                refreshPrice(identity)
+            } label: {
+                if isEstimatingPrice {
+                    HStack {
+                        PixelLoadingIndicator()
+                        Text("Estimating used price…")
+                    }
+                } else if spot.estimatedPriceCZK == nil {
+                    Text("Estimate Price")
+                } else {
+                    Text("Recalculate Price")
+                }
+            }
+            .buttonStyle(PixelButtonStyle(kind: .secondary))
+            .disabled(isEstimatingPrice)
+
+            if priceEstimateFailed {
+                Text("A used price estimate is unavailable.")
+                    .foregroundStyle(Theme.textSecondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .pixelPanel()
+    }
+
+    private func refreshPrice(_ identity: VehicleIdentity) {
+        isEstimatingPrice = true
+        priceEstimateFailed = false
+        Task {
+            defer { isEstimatingPrice = false }
+            do {
+                let saved = try await services.library.refreshPrice(spotID: spot.id, identity: identity)
+                priceEstimateFailed = !saved
+            } catch {
+                priceEstimateFailed = true
+            }
+        }
+    }
+
     private var explorationPanel: some View {
         let facts = spot.facts
         return VStack(alignment: .leading, spacing: Spacing.medium) {
@@ -156,13 +211,13 @@ private struct SpotDetailContent: View {
             RarityBadge(rarity: spot.rewardRarity, xp: facts.xp)
             if let price = spot.rewardPriceUpperCZK {
                 LabeledContent("Price Used for Reward") {
-                    Text(verbatim: "\(price.formatted()) CZK")
+                    Text(verbatim: currency.format(price, locale: locale))
                 }
-                Text("Rarity uses the upper catalog price at the time of identification. Later price updates do not change this reward.")
+                Text("This reward uses the saved upper price estimate.")
                     .font(.footnote)
                     .foregroundStyle(Theme.textSecondary)
             } else {
-                Text("No catalog price yet. You receive 25 XP until a price becomes available.")
+                Text("This spot has no saved price estimate.")
                     .font(.footnote)
                     .foregroundStyle(Theme.textSecondary)
             }
@@ -329,6 +384,7 @@ private struct IdentityEditSheet: View {
     @State private var input = IdentityInput()
     @State private var validationError: IdentityValidationError?
     @State private var saveFailed = false
+    @State private var isSaving = false
 
     var body: some View {
         NavigationStack {
@@ -352,7 +408,9 @@ private struct IdentityEditSheet: View {
                 }
                 .pixelPanel()
                 .padding()
+                .disabled(isSaving)
             }
+            .interactiveDismissDisabled(isSaving)
             .background(Theme.night.ignoresSafeArea())
             .normalizesIdentityInput($input)
             .onChange(of: input) { validationError = nil }
@@ -361,10 +419,15 @@ private struct IdentityEditSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
+                        .disabled(isSaving)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save", action: save)
-                        .accessibilityIdentifier("identity.save")
+                    if isSaving {
+                        PixelLoadingIndicator()
+                    } else {
+                        Button("Save", action: save)
+                            .accessibilityIdentifier("identity.save")
+                    }
                 }
             }
             .onAppear { input = IdentityInput(identity: spot.identity) }
@@ -372,14 +435,20 @@ private struct IdentityEditSheet: View {
     }
 
     private func save() {
-        do {
-            if let error = try services.library.updateIdentity(spotID: spot.id, input: input) {
-                validationError = error
-            } else {
-                dismiss()
+        guard !isSaving else { return }
+        isSaving = true
+        saveFailed = false
+        Task {
+            defer { isSaving = false }
+            do {
+                if let error = try await services.library.updateIdentity(spotID: spot.id, input: input) {
+                    validationError = error
+                } else {
+                    dismiss()
+                }
+            } catch {
+                saveFailed = true
             }
-        } catch {
-            saveFailed = true
         }
     }
 }

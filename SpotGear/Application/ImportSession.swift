@@ -24,8 +24,7 @@ final class ImportSession: Identifiable {
 
     let id = UUID()
     let identifierAvailability: IdentifierAvailability
-    let catalog: VehicleCatalog
-    let priceClassifier: any VehiclePriceClassifier
+    let prices: VehiclePriceEstimates
     private(set) var phase: Phase = .idle
     private(set) var detection: VehicleDetectionOutcome?
     private(set) var regions: [RegionDraft] = []
@@ -51,8 +50,7 @@ final class ImportSession: Identifiable {
         repository: any SpotRepository,
         worker: ImageWorker,
         identifier: any VehicleIdentifier,
-        catalog: VehicleCatalog = VehicleCatalog(entries: []),
-        priceClassifier: any VehiclePriceClassifier = NoPriceClassifier(),
+        prices: VehiclePriceEstimates = VehiclePriceEstimates(estimator: NoPriceEstimator()),
         now: @escaping () -> Date = Date.init
     ) {
         self.media = media
@@ -60,8 +58,7 @@ final class ImportSession: Identifiable {
         self.worker = worker
         self.identifierDescriptor = identifier.descriptor
         self.identifierAvailability = identifier.availability
-        self.catalog = catalog
-        self.priceClassifier = priceClassifier
+        self.prices = prices
         self.now = now
     }
 
@@ -401,6 +398,8 @@ final class ImportSession: Identifiable {
             }
 
             let identity = region.confirmedIdentity
+            let price = await prices.estimate(identity)
+            try Task.checkCancellation()
             // Newer first in the collection: region 1 gets the latest timestamp.
             let spotCreatedAt = createdAt.addingTimeInterval(-Double(offset) / 1000)
             records.append(SpotRecord(
@@ -416,7 +415,8 @@ final class ImportSession: Identifiable {
                 cardStyle: region.cardStyle.resolved(hasCutout: cutoutPath != nil),
                 thumbnailPath: thumbnailPath,
                 cutoutPath: cutoutPath,
-                attempt: attemptRecord(for: region, createdAt: createdAt)
+                attempt: attemptRecord(for: region, createdAt: createdAt),
+                estimatedPriceCZK: price
             ))
         }
 

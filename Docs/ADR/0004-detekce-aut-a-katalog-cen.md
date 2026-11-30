@@ -1,6 +1,6 @@
 # ADR 0004 — Automatická detekce aut a lokální katalog cen
 
-Datum: 2026-10-30 · Stav: přijato
+Datum: 2026-10-30 · Stav: přijato · Ceny nahrazuje ADR 0006
 
 ## Kontext
 

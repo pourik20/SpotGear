@@ -37,13 +37,28 @@ final class SpotGearUITests: XCTestCase {
         return element
     }
 
+    /// Types into the identity form. Return hides the keyboard, and the model field is scrolled
+    /// above the bottom confirm bar, which otherwise catches the tap once the form layout shifts.
+    private func enterIdentity(make: String, model: String) {
+        let makeField = scrolledTo(app.textFields["identity.make"])
+        makeField.tap()
+        makeField.typeText(make + "\n")
+        let modelField = scrolledTo(app.textFields["identity.model"])
+        let bar = app.buttons["region.confirm"]
+        for _ in 0..<5 where bar.exists && modelField.frame.maxY > bar.frame.minY - 8 {
+            app.swipeUp()
+        }
+        modelField.tap()
+        modelField.typeText(model)
+    }
+
     private func confirmUnknown() {
         scrolledTo(app.buttons["identity.unknown"]).tap()
         app.buttons["region.confirm"].tap()
     }
 
     func testOfflineImportOfTwoCarsManualAndUnknown() {
-        launch()
+        launch(["-ui-fake-price"])
         importTestPhoto()
         app.buttons["regions.add"].tap()
         app.buttons["regions.add"].tap()
@@ -51,12 +66,7 @@ final class SpotGearUITests: XCTestCase {
 
         openSummaryRow(0)
         XCTAssertTrue(app.staticTexts["suggestions.unavailable"].waitForExistence(timeout: 5))
-        let make = scrolledTo(app.textFields["identity.make"])
-        make.tap()
-        make.typeText("Škoda")
-        let model = app.textFields["identity.model"]
-        model.tap()
-        model.typeText("Octavia")
+        enterIdentity(make: "Škoda", model: "Octavia")
         app.buttons["region.confirm"].tap()
 
         openSummaryRow(1)
@@ -120,18 +130,13 @@ final class SpotGearUITests: XCTestCase {
         XCTAssertEqual(crop.frame.size.height, resized.height, accuracy: 2)
     }
 
-    func testDetectedCarsSkipManualSelectionAndShowCatalogInfo() {
-        launch(["-ui-fake-detector"])
+    func testDetectedCarsSkipManualSelectionAndShowPriceEstimate() {
+        launch(["-ui-fake-detector", "-ui-fake-price"])
         app.navigationBars.buttons["Add Photo"].tap()
         app.buttons["Sample Photo"].tap()
 
         openSummaryRow(0)
-        let make = scrolledTo(app.textFields["identity.make"])
-        make.tap()
-        make.typeText("Škoda")
-        let model = app.textFields["identity.model"]
-        model.tap()
-        model.typeText("Octavia")
+        enterIdentity(make: "Škoda", model: "Octavia")
         XCTAssertTrue(scrolledTo(app.staticTexts["insight.price"]).exists)
         scrolledTo(app.buttons["region.confirm"]).tap()
 

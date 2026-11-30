@@ -6,7 +6,7 @@ import Testing
 /// Integration tests against a real on-disk SwiftData store.
 @MainActor
 struct RepositoryTests {
-    private func batch(spots: Int, assetID: UUID = UUID()) -> SpotBatch {
+    private func batch(spots: Int, assetID: UUID = UUID(), estimatedPriceCZK: ClosedRange<Int>? = nil) -> SpotBatch {
         let now = Date()
         return SpotBatch(
             importID: UUID(),
@@ -26,7 +26,8 @@ struct RepositoryTests {
                     cardStyle: .photo,
                     thumbnailPath: MediaPaths.derived(MediaPaths.thumbnailName(spotPhotoID: photoID, revision: 0)),
                     cutoutPath: nil,
-                    attempt: nil
+                    attempt: nil,
+                    estimatedPriceCZK: index == 0 ? estimatedPriceCZK : nil
                 )
             }
         )
@@ -56,13 +57,9 @@ struct RepositoryTests {
 
     @Test func everyNewSpotReceivesFullPriceReward() throws {
         let container = try PersistenceController.makeInMemoryContainer()
-        let catalog = VehicleCatalog(entries: [CatalogEntry(
-            make: "Škoda", model: "Octavia", from: 2000, to: nil, body: "sedan",
-            powertrain: "petrol", powerKW: [100, 200], priceCZK: [100_000, 750_000]
-        )])
-        let repository = try SwiftDataSpotRepository(container: container, catalog: catalog)
-        _ = try repository.save(batch(spots: 1))
-        _ = try repository.save(batch(spots: 1))
+        let repository = try SwiftDataSpotRepository(container: container)
+        _ = try repository.save(batch(spots: 1, estimatedPriceCZK: 100_000...750_000))
+        _ = try repository.save(batch(spots: 1, estimatedPriceCZK: 100_000...750_000))
         let spots = try container.mainContext.fetch(FetchDescriptor<Spot>())
         #expect(spots.count == 2)
         #expect(spots.allSatisfy { $0.rewardRarity == .rare && $0.facts.xp == 100 })

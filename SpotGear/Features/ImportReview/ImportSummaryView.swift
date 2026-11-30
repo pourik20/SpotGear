@@ -88,6 +88,11 @@ private struct RegionSummaryRow: View {
     let session: ImportSession
     let region: RegionDraft
 
+    @AppStorage(PriceCurrency.preferenceKey) private var currency: PriceCurrency = .eur
+    @Environment(\.locale) private var locale
+    @State private var price: ClosedRange<Int>?
+    @State private var estimatedIdentity: VehicleIdentity?
+
     var body: some View {
         HStack(spacing: Spacing.medium) {
             DraftCardPreview(session: session, region: region)
@@ -100,18 +105,25 @@ private struct RegionSummaryRow: View {
                 Text(verbatim: title)
                     .font(.pixelHeadline)
                 RegionStatusLabel(status: region.status)
-                if let price = session.catalog.insight(for: region.confirmedIdentity)?.priceCZK {
-                    Text(verbatim: VehiclePriceFormat.range(price))
+                if estimatedIdentity == region.confirmedIdentity, let price {
+                    Text(verbatim: currency.format(price, locale: locale))
                         .font(.caption)
                         .foregroundStyle(Theme.gold)
                     let rarity = SpotRarity(upperPriceCZK: price.upperBound)
                     RarityBadge(rarity: rarity, xp: rarity.xp)
-                } else if region.status == .confirmed {
+                } else if region.status == .confirmed, estimatedIdentity == region.confirmedIdentity {
                     RarityBadge(rarity: .unknown, xp: SpotRarity.unknown.xp)
                 }
             }
         }
         .accessibilityElement(children: .combine)
+        .task(id: region.confirmedIdentity) {
+            let identity = region.confirmedIdentity
+            let estimate = await session.prices.estimate(identity)
+            guard !Task.isCancelled else { return }
+            price = estimate
+            estimatedIdentity = identity
+        }
     }
 
     private var title: String {

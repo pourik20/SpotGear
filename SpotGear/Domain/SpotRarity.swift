@@ -1,5 +1,5 @@
-/// Game rarity based on the upper end of the catalog's CZK price range.
-/// Unknown is deliberately separate from Common; model-generated price classes never award XP.
+/// Game rarity based on the upper end of the saved CZK price estimate.
+/// Unknown is deliberately separate from Common: a spot without an estimate is not a cheap car.
 enum SpotRarity: String, CaseIterable, Sendable {
     case unknown, common, uncommon, rare, epic, legendary, mythic
 

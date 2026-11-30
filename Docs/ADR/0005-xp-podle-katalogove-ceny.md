@@ -1,6 +1,6 @@
 # ADR 0005 — XP a RPG vzácnost podle katalogové ceny
 
-Datum: 2026-11-05 · Stav: přijato
+Datum: 2026-11-05 · Stav: přijato · Zdroj ceny nahrazuje ADR 0006
 
 ## Rozhodnutí
 

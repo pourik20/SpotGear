@@ -1,6 +1,6 @@
 import Foundation
 
-extension SchemaV2.Spot {
+extension SchemaV3.Spot {
     var identityStatus: IdentityStatus {
         IdentityStatus(rawValue: identityStatusRaw) ?? .unknown
     }
@@ -25,6 +25,18 @@ extension SchemaV2.Spot {
     /// Observation date when known, otherwise the date the spot was added.
     var displayDate: Date { observedAt ?? createdAt }
 
+    var estimatedPriceCZK: ClosedRange<Int>? {
+        get {
+            guard let lower = estimatedPriceLowerCZK, let upper = estimatedPriceUpperCZK,
+                  lower > 0, lower <= upper else { return nil }
+            return lower...upper
+        }
+        set {
+            estimatedPriceLowerCZK = newValue?.lowerBound
+            estimatedPriceUpperCZK = newValue?.upperBound
+        }
+    }
+
     var rewardRarity: SpotRarity {
         rewardRarityRaw.flatMap(SpotRarity.init(rawValue:)) ?? .unknown
     }
@@ -46,7 +58,7 @@ extension SchemaV2.Spot {
     }
 }
 
-extension SchemaV2.SpotPhoto {
+extension SchemaV3.SpotPhoto {
     var crop: CropRect {
         CropRect(x: cropX, y: cropY, width: cropWidth, height: cropHeight)
     }

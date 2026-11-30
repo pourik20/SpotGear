@@ -90,11 +90,6 @@ protocol VehicleDetector: Sendable {
     func detect(_ image: CGImage) async throws -> VehicleDetectionOutcome
 }
 
-protocol VehiclePriceClassifier: Sendable {
-    /// Returns nil when no local model can answer. Never a concrete price.
-    func classify(_ identity: VehicleIdentity) async throws -> VehiclePriceClass?
-}
-
 protocol VehiclePriceEstimator: Sendable {
     func estimate(_ identity: VehicleIdentity) async -> ClosedRange<Int>?
 }
@@ -143,6 +138,7 @@ struct SpotRecord: Equatable, Sendable {
     var thumbnailPath: String
     var cutoutPath: String?
     var attempt: AttemptRecord?
+    var estimatedPriceCZK: ClosedRange<Int>? = nil
 }
 
 struct SpotBatch: Equatable, Sendable {
@@ -160,7 +156,8 @@ enum SaveOutcome: Equatable, Sendable {
 protocol SpotRepository: AnyObject {
     /// Saves the whole batch or nothing.
     func save(_ batch: SpotBatch) throws -> SaveOutcome
-    func updateIdentity(spotID: UUID, identity: VehicleIdentity?, source: IdentitySource) throws
+    func updateIdentity(spotID: UUID, identity: VehicleIdentity?, source: IdentitySource, estimatedPriceCZK: ClosedRange<Int>?) throws
+    func savePriceEstimate(spotID: UUID, identity: VehicleIdentity, price: ClosedRange<Int>) throws
     func setFavorite(spotID: UUID, isFavorite: Bool) throws
     func updateNote(spotID: UUID, note: String) throws
     func setCardStyle(spotID: UUID, style: CardStyle) throws

@@ -10,8 +10,7 @@ final class AppServices {
     let library: SpotLibrary
     let cardImages: CardImageLoader
     let identifier: any VehicleIdentifier
-    let catalog: VehicleCatalog
-    let priceClassifier: any VehiclePriceClassifier
+    let prices: VehiclePriceEstimates
     let offersTestPhotos: Bool
 
     @ObservationIgnored private let repository: SwiftDataSpotRepository
@@ -25,8 +24,7 @@ final class AppServices {
         identifier: any VehicleIdentifier,
         segmenter: any ForegroundSegmenter,
         detector: any VehicleDetector,
-        catalog: VehicleCatalog,
-        priceClassifier: any VehiclePriceClassifier,
+        priceEstimator: any VehiclePriceEstimator,
         offersTestPhotos: Bool,
         beforeSave: (() throws -> Void)? = nil
     ) throws {
@@ -35,13 +33,13 @@ final class AppServices {
         self.identifier = identifier
         self.segmenter = segmenter
         self.detector = detector
-        self.catalog = catalog
-        self.priceClassifier = priceClassifier
+        let prices = VehiclePriceEstimates(estimator: priceEstimator)
+        self.prices = prices
         self.offersTestPhotos = offersTestPhotos
-        repository = try SwiftDataSpotRepository(container: container, catalog: catalog)
+        repository = try SwiftDataSpotRepository(container: container)
         repository.beforeSave = beforeSave
         cardImages = CardImageLoader(media: media)
-        library = SpotLibrary(repository: repository, media: media, cardImages: cardImages)
+        library = SpotLibrary(repository: repository, media: media, cardImages: cardImages, prices: prices)
     }
 
     func makeImportSession() -> ImportSession {
@@ -50,8 +48,7 @@ final class AppServices {
             repository: repository,
             worker: ImageWorker(identifier: identifier, segmenter: segmenter, detector: detector, media: media),
             identifier: identifier,
-            catalog: catalog,
-            priceClassifier: priceClassifier
+            prices: prices
         )
     }
 
@@ -66,8 +63,7 @@ final class AppServices {
             identifier: FakeVehicleIdentifier(),
             segmenter: VisionForegroundSegmenter(),
             detector: FakeVehicleDetector(boxes: []),
-            catalog: VehicleCatalog.bundled(),
-            priceClassifier: NoPriceClassifier(),
+            priceEstimator: NoPriceEstimator(),
             offersTestPhotos: true
         )
     }
@@ -93,8 +89,7 @@ final class AppServices {
             identifier: options.makeIdentifier(),
             segmenter: VisionForegroundSegmenter(),
             detector: options.makeDetector(),
-            catalog: VehicleCatalog.bundled(),
-            priceClassifier: options.makePriceClassifier(),
+            priceEstimator: options.makePriceEstimator(),
             offersTestPhotos: options.offersTestPhotos,
             beforeSave: options.makeSaveFault()
         )

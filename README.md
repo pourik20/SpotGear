@@ -10,8 +10,8 @@ Built with SwiftUI, SwiftData, Vision, and on-device Apple Intelligence. No acco
 - **On-device identification:** review suggested makes and models, or enter the details manually.
 - **Three card styles:** photo crops, studio cutouts with background removal, and locally rendered pixel art.
 - **Your personal garage:** search, favorites, notes, editable vehicle details, XP, ranks, and quests.
-- **RPG rarity and XP:** Common through Mythic, determined by the upper catalog price (25–800 XP per spot). Repeated spots receive full XP; saved rewards survive later price updates. Cars without a catalog price receive 25 XP until priced.
-- **Offline vehicle catalog:** production years, specifications, and rough used-price ranges in CZK.
+- **RPG rarity and XP:** Common through Mythic, determined by the upper end of the estimated price range (25–800 XP per spot). Repeated spots receive full XP; saved rewards survive later price updates. Cars saved without an estimate receive 25 XP.
+- **On-device price estimates:** Apple Intelligence estimates used-price ranges on supported devices. Settings offers EUR (default), USD, and CZK using approximate offline conversions.
 
 Photos and collection data are stored and processed on your device. They may be included in system backups. Deleting the app also deletes its local collection.
 
@@ -33,7 +33,7 @@ xcodebuild -project SpotGear.xcodeproj -scheme SpotGear \
   build-for-testing CODE_SIGNING_ALLOWED=NO
 ```
 
-Run unit, integration, and UI tests with **⌘U** in Xcode using an available iPhone simulator. Tests cover import state, persistence, media processing, search, catalog lookup, and collection workflows.
+Run unit, integration, and UI tests with **⌘U** in Xcode using an available iPhone simulator. Tests cover import state, persistence, media processing, search, reward persistence, and collection workflows.
 
 If command-line builds use Command Line Tools instead of Xcode, prefix the command with `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`.
 
@@ -41,7 +41,7 @@ If command-line builds use Command Line Tools instead of Xcode, prefix the comma
 
 - Automatic identification requires iOS 27 and an Apple Intelligence-capable device with the model available. Manual entry works on earlier versions.
 - Car detection and background removal depend on Vision support and may be unavailable in the simulator. Verify these features and camera access on a physical device.
-- Identification suggestions require your confirmation. Catalog prices are rough estimates, not live valuations or appraisals of the photographed car.
+- Identification suggestions require your confirmation. Price estimates require iOS 26 or later with Apple Intelligence available. They describe typical used prices for the identified model in Europe. SpotGear saves the range with the spot. Recalculate it from the car detail when needed.
 - Imports in progress are discarded when the app closes.
 
 ## Project Structure
