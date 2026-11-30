@@ -123,9 +123,12 @@ private struct SpotDetailContent: View {
         VStack(alignment: .leading, spacing: Spacing.medium) {
             PixelSectionTitle("Identification")
             VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: spot.displayTitle)
-                    .font(.pixelTitle)
-                    .foregroundStyle(Theme.text)
+                HStack(spacing: Spacing.small) {
+                    BrandLogoView(make: spot.identity?.make, size: 40)
+                    Text(verbatim: spot.displayTitle)
+                        .font(.pixelTitle)
+                        .foregroundStyle(Theme.text)
+                }
                 if let detail = spot.identity?.detail {
                     Text(verbatim: detail).foregroundStyle(Theme.textSecondary)
                 }

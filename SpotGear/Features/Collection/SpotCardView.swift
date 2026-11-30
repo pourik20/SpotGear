@@ -9,6 +9,10 @@ struct SpotCardView: View {
                 request: spot.primaryPhoto?.imageRequest,
                 style: spot.primaryPhoto?.effectiveCardStyle ?? .photo
             )
+            .overlay(alignment: .topLeading) {
+                BrandLogoView(make: spot.identity?.make)
+                    .padding(Spacing.small)
+            }
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline, spacing: Spacing.small) {
                     Text(verbatim: spot.displayTitle)

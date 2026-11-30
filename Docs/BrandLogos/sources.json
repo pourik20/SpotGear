@@ -1,0 +1,446 @@
+[
+  {
+    "name": "Abarth",
+    "asset": "Brand-abarth",
+    "source": "https://www.carlogos.org/logo/Abarth-logo-1920x1080.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/abarth.png"
+  },
+  {
+    "name": "Alfa Romeo",
+    "asset": "Brand-alfa-romeo",
+    "source": "https://www.carlogos.org/logo/Alfa-Romeo-logo-2015-1920x1080.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/alfa-romeo.png"
+  },
+  {
+    "name": "Alpine",
+    "asset": "Brand-alpine",
+    "source": "https://www.carlogos.org/logo/Alpine-logo-1440x900.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/alpine.png"
+  },
+  {
+    "name": "Aston Martin",
+    "asset": "Brand-aston-martin",
+    "source": "https://www.carlogos.org/logo/Aston-Martin-logo-2003-6000x3000.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/aston-martin.png"
+  },
+  {
+    "name": "Audi",
+    "asset": "Brand-audi",
+    "source": "https://www.carlogos.org/car-logos/audi-logo-2016-640.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/audi.png"
+  },
+  {
+    "name": "Bentley",
+    "asset": "Brand-bentley",
+    "source": "https://www.carlogos.org/car-logos/bentley-logo-2002-640.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/bentley.png"
+  },
+  {
+    "name": "BMW",
+    "asset": "Brand-bmw",
+    "source": "https://www.carlogos.org/car-logos/bmw-logo-2020-gray.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/bmw.png"
+  },
+  {
+    "name": "Bugatti",
+    "asset": "Brand-bugatti",
+    "source": "https://www.carlogos.org/logo/Bugatti-logo-1024x768.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/bugatti.png"
+  },
+  {
+    "name": "Buick",
+    "asset": "Brand-buick",
+    "source": "https://www.carlogos.org/car-logos/buick-logo-2022.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/buick.png"
+  },
+  {
+    "name": "BYD",
+    "asset": "Brand-byd",
+    "source": "https://www.carlogos.org/car-logos/byd-logo-2022.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/byd.png"
+  },
+  {
+    "name": "Cadillac",
+    "asset": "Brand-cadillac",
+    "source": "https://www.carlogos.org/car-logos/cadillac-logo-2021-full-640.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/cadillac.png"
+  },
+  {
+    "name": "Chevrolet",
+    "asset": "Brand-chevrolet",
+    "source": "https://www.carlogos.org/logo/Chevrolet-logo-2013-2560x1440.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/chevrolet.png"
+  },
+  {
+    "name": "Chrysler",
+    "asset": "Brand-chrysler",
+    "source": "https://www.carlogos.org/car-logos/chrysler-logo-2009-640.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/chrysler.png"
+  },
+  {
+    "name": "Citroën",
+    "asset": "Brand-citroen",
+    "source": "https://www.carlogos.org/car-logos/citroen-logo-2022.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/citroen.png"
+  },
+  {
+    "name": "Cupra",
+    "asset": "Brand-cupra",
+    "source": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/master/local-logos/cupra.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/cupra.png"
+  },
+  {
+    "name": "Dacia",
+    "asset": "Brand-dacia",
+    "source": "https://www.carlogos.org/car-logos/dacia-logo-2021.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/dacia.png"
+  },
+  {
+    "name": "Daewoo",
+    "asset": "Brand-daewoo",
+    "source": "https://www.carlogos.org/logo/Daewoo-logo-1920x1080.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/daewoo.png"
+  },
+  {
+    "name": "Daihatsu",
+    "asset": "Brand-daihatsu",
+    "source": "https://www.carlogos.org/logo/Daihatsu-logo-1997-1280x233.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/daihatsu.png"
+  },
+  {
+    "name": "Dodge",
+    "asset": "Brand-dodge",
+    "source": "https://www.carlogos.org/car-logos/dodge-logo-2010-640.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/dodge.png"
+  },
+  {
+    "name": "DS",
+    "asset": "Brand-ds",
+    "source": "https://www.carlogos.org/logo/DS-logo-2009-1920x1080.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/ds.png"
+  },
+  {
+    "name": "Ferrari",
+    "asset": "Brand-ferrari",
+    "source": "https://www.carlogos.org/car-logos/ferrari-logo-2002-640.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/ferrari.png"
+  },
+  {
+    "name": "Fiat",
+    "asset": "Brand-fiat",
+    "source": "https://www.carlogos.org/car-logos/fiat-logo-2020.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/fiat.png"
+  },
+  {
+    "name": "Ford",
+    "asset": "Brand-ford",
+    "source": "https://www.carlogos.org/car-logos/ford-logo-2017-640.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/ford.png"
+  },
+  {
+    "name": "Genesis",
+    "asset": "Brand-genesis",
+    "source": "https://www.carlogos.org/logo/Genesis-logo-640x248.jpg",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/genesis.png"
+  },
+  {
+    "name": "GMC",
+    "asset": "Brand-gmc",
+    "source": "https://www.carlogos.org/logo/GMC-logo-2200x600.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/gmc.png"
+  },
+  {
+    "name": "Honda",
+    "asset": "Brand-honda",
+    "source": "https://www.carlogos.org/car-logos/honda-logo-2000-full-640.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/honda.png"
+  },
+  {
+    "name": "Hummer",
+    "asset": "Brand-hummer",
+    "source": "https://www.carlogos.org/logo/Hummer-logo-2000x205.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/hummer.png"
+  },
+  {
+    "name": "Hyundai",
+    "asset": "Brand-hyundai",
+    "source": "https://www.carlogos.org/car-logos/hyundai-logo-2011-640.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/hyundai.png"
+  },
+  {
+    "name": "Infiniti",
+    "asset": "Brand-infiniti",
+    "source": "https://www.carlogos.org/car-logos/infiniti-logo-2023.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/infiniti.png"
+  },
+  {
+    "name": "Isuzu",
+    "asset": "Brand-isuzu",
+    "source": "https://www.carlogos.org/logo/Isuzu-logo-1991-3840x2160.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/isuzu.png"
+  },
+  {
+    "name": "Jaguar",
+    "asset": "Brand-jaguar",
+    "source": "https://www.carlogos.org/car-logos/jaguar-logo-2021-640.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/jaguar.png"
+  },
+  {
+    "name": "Jeep",
+    "asset": "Brand-jeep",
+    "source": "https://www.carlogos.org/car-logos/jeep-logo-1993-640.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/jeep.png"
+  },
+  {
+    "name": "Kia",
+    "asset": "Brand-kia",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/b/b6/KIA_logo3.svg",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/kia.png"
+  },
+  {
+    "name": "Koenigsegg",
+    "asset": "Brand-koenigsegg",
+    "source": "https://www.carlogos.org/logo/Koenigsegg-logo-1994-2048x2048.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/koenigsegg.png"
+  },
+  {
+    "name": "Lada",
+    "asset": "Brand-lada",
+    "source": "https://www.carlogos.org/car-logos/lada-logo-2021.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/lada.png"
+  },
+  {
+    "name": "Lamborghini",
+    "asset": "Brand-lamborghini",
+    "source": "https://www.carlogos.org/car-logos/lamborghini-logo-1998-640.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/lamborghini.png"
+  },
+  {
+    "name": "Lancia",
+    "asset": "Brand-lancia",
+    "source": "https://www.carlogos.org/logo/Lancia-logo-2007-1920x1080.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/lancia.png"
+  },
+  {
+    "name": "Land Rover",
+    "asset": "Brand-land-rover",
+    "source": "https://www.carlogos.org/logo/Land-Rover-logo-2011-1920x1080.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/land-rover.png"
+  },
+  {
+    "name": "Lexus",
+    "asset": "Brand-lexus",
+    "source": "https://www.carlogos.org/logo/Lexus-logo-1988-1920x1080.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/lexus.png"
+  },
+  {
+    "name": "Lincoln",
+    "asset": "Brand-lincoln",
+    "source": "https://www.carlogos.org/logo/Lincoln-logo-2019-1920x1080.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/lincoln.png"
+  },
+  {
+    "name": "Lotus",
+    "asset": "Brand-lotus",
+    "source": "https://www.carlogos.org/logo/Lotus-logo-2019-1800x1800.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/lotus.png"
+  },
+  {
+    "name": "Lucid",
+    "asset": "Brand-lucid",
+    "source": "https://www.carlogos.org/logo/Lucid-Motors-logo-1500x200.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/lucid.png"
+  },
+  {
+    "name": "Maserati",
+    "asset": "Brand-maserati",
+    "source": "https://www.carlogos.org/car-logos/maserati-logo-2020-640.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/maserati.png"
+  },
+  {
+    "name": "Mazda",
+    "asset": "Brand-mazda",
+    "source": "https://www.carlogos.org/car-logos/mazda-logo-2018-vertical-640.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/mazda.png"
+  },
+  {
+    "name": "McLaren",
+    "asset": "Brand-mclaren",
+    "source": "https://www.carlogos.org/logo/McLaren-logo-2002-2560x1440.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/mclaren.png"
+  },
+  {
+    "name": "Mercedes-Benz",
+    "asset": "Brand-mercedes-benz",
+    "source": "https://www.carlogos.org/logo/Mercedes-Benz-logo-2011-1920x1080.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/mercedes-benz.png"
+  },
+  {
+    "name": "MG",
+    "asset": "Brand-mg",
+    "source": "https://www.carlogos.org/logo/MG-logo-red-2010-1920x1080.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/mg.png"
+  },
+  {
+    "name": "Mini",
+    "asset": "Brand-mini",
+    "source": "https://www.carlogos.org/logo/Mini-logo-2001-1920x1080.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/mini.png"
+  },
+  {
+    "name": "Mitsubishi",
+    "asset": "Brand-mitsubishi",
+    "source": "https://www.carlogos.org/logo/Mitsubishi-logo-2000x2500.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/mitsubishi.png"
+  },
+  {
+    "name": "Nissan",
+    "asset": "Brand-nissan",
+    "source": "https://www.carlogos.org/car-logos/nissan-logo-2020-black-show.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/nissan.png"
+  },
+  {
+    "name": "Opel",
+    "asset": "Brand-opel",
+    "source": "https://www.carlogos.org/car-logos/opel-logo-2023.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/opel.png"
+  },
+  {
+    "name": "Pagani",
+    "asset": "Brand-pagani",
+    "source": "https://www.carlogos.org/logo/Pagani-logo-1992-1440x900.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/pagani.png"
+  },
+  {
+    "name": "Peugeot",
+    "asset": "Brand-peugeot",
+    "source": "https://www.carlogos.org/car-logos/peugeot-logo-2021.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/peugeot.png"
+  },
+  {
+    "name": "Polestar",
+    "asset": "Brand-polestar",
+    "source": "https://www.carlogos.org/logo/Polestar-logo-1366x768.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/polestar.png"
+  },
+  {
+    "name": "Pontiac",
+    "asset": "Brand-pontiac",
+    "source": "https://www.carlogos.org/logo/Pontiac-logo-2560x1440.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/pontiac.png"
+  },
+  {
+    "name": "Porsche",
+    "asset": "Brand-porsche",
+    "source": "https://www.carlogos.org/car-logos/porsche-logo-2014-full-640.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/porsche.png"
+  },
+  {
+    "name": "RAM",
+    "asset": "Brand-ram",
+    "source": "https://www.carlogos.org/logo/RAM-logo-2009-1920x1080.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/ram.png"
+  },
+  {
+    "name": "Renault",
+    "asset": "Brand-renault",
+    "source": "https://www.carlogos.org/car-logos/renault-logo-2021.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/renault.png"
+  },
+  {
+    "name": "Rivian",
+    "asset": "Brand-rivian",
+    "source": "https://www.carlogos.org/car-logos/rivian-logo-black-1300x1150-show.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/rivian.png"
+  },
+  {
+    "name": "Rolls-Royce",
+    "asset": "Brand-rolls-royce",
+    "source": "https://www.carlogos.org/logo/Rolls-Royce-logo-2048x2048.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/rolls-royce.png"
+  },
+  {
+    "name": "Rover",
+    "asset": "Brand-rover",
+    "source": "https://www.carlogos.org/logo/Rover-logo-2003-3840x2160.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/rover.png"
+  },
+  {
+    "name": "Saab",
+    "asset": "Brand-saab",
+    "source": "https://www.carlogos.org/logo/Saab-logo-2013-2000x450.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/saab.png"
+  },
+  {
+    "name": "SEAT",
+    "asset": "Brand-seat",
+    "source": "https://www.carlogos.org/logo/SEAT-logo-2012-6000x5000.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/seat.png"
+  },
+  {
+    "name": "Škoda",
+    "asset": "Brand-skoda",
+    "source": "https://www.carlogos.org/car-logos/skoda-logo-2022.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/skoda.png"
+  },
+  {
+    "name": "Smart",
+    "asset": "Brand-smart",
+    "source": "https://www.carlogos.org/car-logos/smart-logo-2022.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/smart.png"
+  },
+  {
+    "name": "SsangYong",
+    "asset": "Brand-ssangyong",
+    "source": "https://www.carlogos.org/logo/SsangYong-logo-2560x1440.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/ssangyong.png"
+  },
+  {
+    "name": "Subaru",
+    "asset": "Brand-subaru",
+    "source": "https://www.carlogos.org/car-logos/subaru-logo-2019-640.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/subaru.png"
+  },
+  {
+    "name": "Suzuki",
+    "asset": "Brand-suzuki",
+    "source": "https://www.carlogos.org/logo/Suzuki-logo-5000x2500.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/suzuki.png"
+  },
+  {
+    "name": "Tata",
+    "asset": "Brand-tata",
+    "source": "https://www.carlogos.org/logo/Tata-logo-2000-2560x1440.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/tata.png"
+  },
+  {
+    "name": "Tesla",
+    "asset": "Brand-tesla",
+    "source": "https://www.carlogos.org/car-logos/tesla-logo-2007-full-640.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/tesla.png"
+  },
+  {
+    "name": "Toyota",
+    "asset": "Brand-toyota",
+    "source": "https://www.carlogos.org/car-logos/toyota-logo-2020-europe-640.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/toyota.png"
+  },
+  {
+    "name": "Vauxhall",
+    "asset": "Brand-vauxhall",
+    "source": "https://www.carlogos.org/logo/Vauxhall-logo-2008-red-2560x1440.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/vauxhall.png"
+  },
+  {
+    "name": "Volkswagen",
+    "asset": "Brand-volkswagen",
+    "source": "https://www.carlogos.org/logo/Volkswagen-logo-2019-1500x1500.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/volkswagen.png"
+  },
+  {
+    "name": "Volvo",
+    "asset": "Brand-volvo",
+    "source": "https://www.carlogos.org/car-logos/volvo-logo-2021.png",
+    "download": "https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/v2.8.0/logos/thumb/volvo.png"
+  }
+]
