@@ -120,3 +120,21 @@ struct VisionVehicleDetectorTests {
         #expect(regions.first.map { $0.width > 0.8 && $0.y > 0.2 } == true)
     }
 }
+
+struct VehicleMarketSegmentTests {
+    @Test func convertsEurosToCZK() {
+        #expect(VehicleMarketSegment.luxury.usedPriceCZK(lowerEUR: 150_000, upperEUR: 250_000) == 3_750_000...6_250_000)
+    }
+
+    @Test func clampsImplausibleAnswersIntoTheSegment() {
+        // The model once priced a Bugatti Chiron like a used luxury sedan.
+        let chiron = VehicleMarketSegment.hypercar.usedPriceCZK(lowerEUR: 150_000, upperEUR: 250_000)
+        #expect(chiron == 12_500_000...12_500_000)
+        #expect(SpotRarity(upperPriceCZK: chiron?.upperBound) == .legendary)
+    }
+
+    @Test func swapsReversedBoundsAndRejectsNonPositiveAnswers() {
+        #expect(VehicleMarketSegment.mainstream.usedPriceCZK(lowerEUR: 25_000, upperEUR: 15_000) == 375_000...625_000)
+        #expect(VehicleMarketSegment.mainstream.usedPriceCZK(lowerEUR: 0, upperEUR: 15_000) == nil)
+    }
+}

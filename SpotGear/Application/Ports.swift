@@ -95,6 +95,10 @@ protocol VehiclePriceClassifier: Sendable {
     func classify(_ identity: VehicleIdentity) async throws -> VehiclePriceClass?
 }
 
+protocol VehiclePriceEstimator: Sendable {
+    func estimate(_ identity: VehicleIdentity) async -> ClosedRange<Int>?
+}
+
 enum SegmentationOutcome: @unchecked Sendable {
     case cutout(CGImage)
     case notUsable(SegmentationFailure)

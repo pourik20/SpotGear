@@ -13,7 +13,7 @@ enum IdentitySource: String, Codable, Sendable {
 }
 
 /// A confirmed vehicle identity. An unknown car is represented by `nil`, not by an empty identity.
-struct VehicleIdentity: Equatable, Sendable {
+struct VehicleIdentity: Hashable, Sendable {
     var make: String
     var model: String?
     var generation: String?
