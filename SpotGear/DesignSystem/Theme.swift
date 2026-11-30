@@ -15,7 +15,6 @@ enum Theme {
     static let goldDark = Color(hex: 0xA16207)
     static let lime = Color(hex: 0x84CC16)
     static let sky = Color(hex: 0x38BDF8)
-    static let violet = Color(hex: 0x8B5CF6)
     static let pink = Color(hex: 0xEC4899)
     static let danger = Color(hex: 0xEF4444)
     static let dangerDark = Color(hex: 0x7F1D1D)

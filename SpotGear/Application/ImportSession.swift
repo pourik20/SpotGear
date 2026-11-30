@@ -198,8 +198,7 @@ final class ImportSession: Identifiable {
         regions[index].input = normalized
         if let label = regions[index].selectedCandidateLabel,
            let candidate = regions[index].identification.candidates.first(where: { $0.label == label }),
-           IdentityInput(identity: candidate.identity).make != normalized.make
-            || IdentityInput(identity: candidate.identity).model != normalized.model {
+           candidate.make != normalized.make || (candidate.model ?? "") != normalized.model {
             regions[index].identitySource = .manual
             regions[index].selectedCandidateLabel = nil
         }
@@ -428,7 +427,7 @@ final class ImportSession: Identifiable {
             width: source.pixelWidth,
             height: source.pixelHeight
         )
-        return (SpotBatch(importID: id, asset: asset, spots: records), files)
+        return (SpotBatch(asset: asset, spots: records), files)
     }
 
     private func attemptRecord(for region: RegionDraft, createdAt: Date) -> AttemptRecord? {

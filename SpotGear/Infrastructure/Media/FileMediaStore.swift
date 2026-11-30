@@ -66,7 +66,6 @@ actor FileMediaStore: MediaStore {
         let fileName = "source.jpg"
         try normalized.jpegData.write(to: directory.appendingPathComponent(fileName), options: .atomic)
         return StagedSource(
-            importID: importID,
             assetID: UUID(),
             fileName: fileName,
             pixelWidth: normalized.width,

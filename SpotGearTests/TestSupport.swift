@@ -2,29 +2,38 @@ import CoreGraphics
 import Foundation
 import ImageIO
 import SwiftData
+import Testing
 @testable import SpotGear
 
 struct TimeoutError: Error {}
 
 /// Polls a main-actor condition; used to wait for asynchronous session transitions.
 @MainActor
-func waitUntil(timeout: Duration = .seconds(10), _ condition: () -> Bool) async throws {
+func waitUntil(timeout: Duration = .seconds(10), _ condition: () async -> Bool) async throws {
     let deadline = ContinuousClock.now + timeout
-    while !condition() {
+    while !(await condition()) {
         guard ContinuousClock.now < deadline else { throw TimeoutError() }
         try await Task.sleep(for: .milliseconds(10))
     }
 }
 
-func makeTemporaryDirectory() -> URL {
+func makeTemporaryDirectory() throws -> URL {
     let url = FileManager.default.temporaryDirectory
         .appendingPathComponent("SpotGearTests-\(UUID().uuidString)", isDirectory: true)
-    try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+    try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
     return url
 }
 
-func fileCount(in directory: URL) -> Int {
-    (try? FileManager.default.contentsOfDirectory(atPath: directory.path).count) ?? 0
+func removeTemporaryDirectory(_ directory: URL) {
+    do {
+        try FileManager.default.removeItem(at: directory)
+    } catch {
+        Issue.record(error, "Failed to remove test directory: \(directory.path)")
+    }
+}
+
+func fileCount(in directory: URL) throws -> Int {
+    try FileManager.default.contentsOfDirectory(atPath: directory.path).count
 }
 
 /// Releases waiting identification calls on demand, to exercise stale results deterministically.
@@ -88,37 +97,29 @@ final class Harness {
     let container: ModelContainer
     let repository: SwiftDataSpotRepository
 
-    var storeURL: URL { root.appendingPathComponent("SpotGear.store") }
     var mediaURL: URL { root.appendingPathComponent("Media", isDirectory: true) }
 
-    init(root: URL = makeTemporaryDirectory(), availableCapacity: @escaping @Sendable (URL) -> Int64? = { _ in nil }) throws {
+    init(root: URL? = nil) throws {
+        let root = try root ?? makeTemporaryDirectory()
         self.root = root
-        media = FileMediaStore(rootURL: root.appendingPathComponent("Media", isDirectory: true), availableCapacity: availableCapacity)
+        media = FileMediaStore(rootURL: root.appendingPathComponent("Media", isDirectory: true), availableCapacity: { _ in nil })
         container = try PersistenceController.makeContainer(storeURL: root.appendingPathComponent("SpotGear.store"))
         repository = try SwiftDataSpotRepository(container: container)
     }
 
-    func makeSession(
-        identifier: any VehicleIdentifier = StubIdentifier(),
-        segmenter: any ForegroundSegmenter = StubSegmenter(),
-        detector: any VehicleDetector = StubDetector()
-    ) -> ImportSession {
-        ImportSession(
-            media: media,
-            repository: repository,
-            worker: ImageWorker(identifier: identifier, segmenter: segmenter, detector: detector, media: media),
-            identifier: identifier
-        )
-    }
-
-    /// Starts a session with the three-car fixture and waits for the selection phase.
+    /// Waits until loading finishes, including detection or a load error.
     func loadedSession(
         identifier: any VehicleIdentifier = StubIdentifier(),
         segmenter: any ForegroundSegmenter = StubSegmenter(),
         detector: any VehicleDetector = StubDetector(),
         data: Data = FixtureImageFactory.threeCarsJPEG()
     ) async throws -> ImportSession {
-        let session = makeSession(identifier: identifier, segmenter: segmenter, detector: detector)
+        let session = ImportSession(
+            media: media,
+            repository: repository,
+            worker: ImageWorker(identifier: identifier, segmenter: segmenter, detector: detector, media: media),
+            identifier: identifier
+        )
         session.start { data }
         try await waitUntil {
             session.phase == .selecting || session.phase == .reviewing || session.loadError != nil
@@ -136,15 +137,17 @@ final class Harness {
 }
 
 /// RGBA pixel of a normalized image at a pixel position (top-left origin).
-func pixel(of image: CGImage, x: Int, y: Int) -> (r: UInt8, g: UInt8, b: UInt8) {
+func pixel(of image: CGImage, x: Int, y: Int) throws -> (r: UInt8, g: UInt8, b: UInt8, a: UInt8) {
+    let colorSpace = try #require(CGColorSpace(name: CGColorSpace.sRGB))
     var data = [UInt8](repeating: 0, count: 4)
-    let context = CGContext(
-        data: &data, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
-        space: CGColorSpace(name: CGColorSpace.sRGB)!,
-        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-    )!
-    context.draw(image, in: CGRect(x: -x, y: y - image.height + 1, width: image.width, height: image.height))
-    return (data[0], data[1], data[2])
+    try data.withUnsafeMutableBytes { buffer in
+        let context = try #require(CGContext(
+            data: buffer.baseAddress, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+            space: colorSpace, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ))
+        context.draw(image, in: CGRect(x: -x, y: y - image.height + 1, width: image.width, height: image.height))
+    }
+    return (data[0], data[1], data[2], data[3])
 }
 
 func decode(_ data: Data) -> CGImage? {

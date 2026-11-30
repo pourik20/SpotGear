@@ -31,11 +31,4 @@ enum ImageGeometry {
         guard fitted.width > 0, fitted.height > 0 else { return (0, 0) }
         return (translation.width / fitted.width, translation.height / fitted.height)
     }
-
-    /// Pixel size after applying an EXIF orientation (1–8). Orientations 5–8 swap the axes.
-    static func orientedSize(width: Int, height: Int, exifOrientation: Int) -> CGSize {
-        (5...8).contains(exifOrientation)
-            ? CGSize(width: height, height: width)
-            : CGSize(width: width, height: height)
-    }
 }

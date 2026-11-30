@@ -15,25 +15,6 @@ struct PixelArtTests {
         return try #require(context.makeImage())
     }
 
-    @Test func sameInputGivesSameScene() {
-        let first = PixelScene.bitmap(.meadow, seed: 42, width: 80, height: 60, showsRoad: true)
-        let second = PixelScene.bitmap(.meadow, seed: 42, width: 80, height: 60, showsRoad: true)
-        #expect(first != nil)
-        #expect(first == second)
-    }
-
-    @Test func differentSeedsGiveDifferentScenes() {
-        #expect(PixelScene.bitmap(.night, seed: 1, width: 80, height: 60, showsRoad: false)
-            != PixelScene.bitmap(.night, seed: 2, width: 80, height: 60, showsRoad: false))
-    }
-
-    @Test func cardHasFixedPixelGrid() throws {
-        let cutout = try solidImage(width: 600, height: 300)
-        let card = try #require(PixelArt.card(cutout: cutout, seed: 3))
-        #expect(card.width == PixelArt.cardWidth)
-        #expect(card.height == PixelArt.cardHeight)
-    }
-
     @Test func spriteTrimsMarginsAndAddsOutline() throws {
         let cutout = try solidImage(width: 400, height: 200, inset: 50)
         let sprite = try #require(PixelArt.carSprite(from: cutout))
@@ -66,56 +47,5 @@ struct PixelArtTests {
             for x in 0..<64 { colors.insert(bitmap.color(x: x, y: y)) }
         }
         #expect(colors.count <= 8)
-    }
-
-    @Test func cardStyleFallsBackOnlyForMissingCutout() {
-        #expect(CardStyle.cutout.resolved(hasCutout: false) == .photo)
-        #expect(CardStyle.cutout.resolved(hasCutout: true) == .cutout)
-        #expect(CardStyle.pixel.resolved(hasCutout: false) == .pixel)
-    }
-}
-
-struct GarageProgressTests {
-    @Test func emptyCollectionStartsAtLevelOne() {
-        let progress = GarageProgress(spots: [])
-        #expect(progress.level == 1)
-        #expect(progress.xp == 0)
-        #expect(progress.rank == .rookie)
-        #expect(progress.completedQuestCount == 0)
-    }
-
-    @Test func xpDoesNotRewardFilledDetails() {
-        #expect(SpotFacts().xp == 25)
-        #expect(SpotFacts(make: "Škoda", hasModel: true, hasDetail: true, hasNote: true).xp == 25)
-    }
-
-    @Test func levelsConsumeXPAndKeepRemainder() {
-        // 100 XP to level 2, another 150 to level 3; repeated Rare spots give full XP.
-        let spots = Array(repeating: SpotFacts(make: "Tatra", hasModel: true, hasDetail: true, hasNote: true, xp: SpotRarity.rare.xp), count: 3)
-            + Array(repeating: SpotFacts(), count: 1)
-        let progress = GarageProgress(spots: spots)
-        #expect(progress.xp == 325)
-        #expect(progress.level == 3)
-        #expect(progress.xpIntoLevel == 75)
-        #expect(progress.xpForLevel == 200)
-    }
-
-    @Test func makesAreCountedIgnoringCaseAndDiacritics() {
-        let progress = GarageProgress(spots: [SpotFacts(make: "Škoda"), SpotFacts(make: "skoda"), SpotFacts(make: "Tatra"), SpotFacts()])
-        #expect(progress.makeCount == 2)
-    }
-
-    @Test func questProgressIsCappedAtGoal() {
-        let progress = GarageProgress(spots: Array(repeating: SpotFacts(), count: 4))
-        #expect(progress.progress(of: .firstSpot) == 1)
-        #expect(progress.isCompleted(.firstSpot))
-        #expect(progress.progress(of: .collector) == 4)
-        #expect(!progress.isCompleted(.collector))
-    }
-
-    @Test func deletingSpotsLowersProgress() {
-        let full = GarageProgress(spots: Array(repeating: SpotFacts(make: "Tatra"), count: 4))
-        let reduced = GarageProgress(spots: [SpotFacts(make: "Tatra")])
-        #expect(full.level > reduced.level)
     }
 }

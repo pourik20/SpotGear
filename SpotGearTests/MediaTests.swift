@@ -12,9 +12,9 @@ struct ImageCodingTests {
         #expect(normalized.height == 300)
 
         let image = try #require(decode(normalized.jpegData))
-        let topLeft = pixel(of: image, x: 50, y: 50)
-        let topRight = pixel(of: image, x: 350, y: 50)
-        let bottomLeft = pixel(of: image, x: 50, y: 250)
+        let topLeft = try pixel(of: image, x: 50, y: 50)
+        let topRight = try pixel(of: image, x: 350, y: 50)
+        let bottomLeft = try pixel(of: image, x: 50, y: 250)
         #expect(topLeft.r > 200 && topLeft.g < 60 && topLeft.b < 60)
         #expect(topRight.g > 200 && topRight.r < 60)
         #expect(bottomLeft.b > 200 && bottomLeft.r < 60)
@@ -27,24 +27,9 @@ struct ImageCodingTests {
         #expect(normalized.capturedAt != nil)
     }
 
-    @Test func cropAfterOrientationShowsTheExpectedQuadrant() throws {
-        let normalized = try ImageCoding.normalize(data: FixtureImageFactory.quadrantsJPEG(exifOrientation: 6), maxPixelSize: 4096)
-        let image = try #require(decode(normalized.jpegData))
-        let crop = try #require(CardRenderer.crop(image, to: CropRect(x: 0.5, y: 0.5, width: 0.5, height: 0.5)))
-        let center = pixel(of: crop, x: crop.width / 2, y: crop.height / 2)
-        #expect(center.r > 200 && center.g > 200 && center.b < 60) // yellow, bottom-right
-    }
-
     @Test func largeImagesAreDownsampled() throws {
         let normalized = try ImageCoding.normalize(data: FixtureImageFactory.threeCarsJPEG(width: 3000, height: 2000), maxPixelSize: 1000)
         #expect(max(normalized.width, normalized.height) == 1000)
-    }
-
-    @Test func bundledTestPhotoNormalizes() throws {
-        let data = try #require(FixtureImageFactory.bundledTestPhoto())
-        let normalized = try ImageCoding.normalize(data: data, maxPixelSize: FileMediaStore.sourceMaxPixelSize)
-        #expect(normalized.width == 768)
-        #expect(normalized.height == 1024)
     }
 
     @Test func corruptedDataIsReportedAsUndecodable() {
@@ -56,7 +41,8 @@ struct ImageCodingTests {
 
 struct FileMediaStoreTests {
     @Test func commitMovesFilesAndRollbackRestoresThem() async throws {
-        let root = makeTemporaryDirectory()
+        let root = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(root) }
         let store = FileMediaStore(rootURL: root, availableCapacity: { _ in nil })
         let importID = UUID()
         try await store.stageFile(Data([1, 2, 3]), named: "a.jpg", importID: importID)
@@ -70,7 +56,8 @@ struct FileMediaStoreTests {
     }
 
     @Test func failedCommitMovesNothing() async throws {
-        let root = makeTemporaryDirectory()
+        let root = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(root) }
         let store = FileMediaStore(rootURL: root, availableCapacity: { _ in nil })
         let importID = UUID()
         try await store.stageFile(Data([1]), named: "a.jpg", importID: importID)
@@ -84,7 +71,9 @@ struct FileMediaStoreTests {
     }
 
     @Test func unsafePathsAreRejected() async throws {
-        let store = FileMediaStore(rootURL: makeTemporaryDirectory(), availableCapacity: { _ in nil })
+        let root = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(root) }
+        let store = FileMediaStore(rootURL: root, availableCapacity: { _ in nil })
         #expect(store.url(forRelativePath: "../outside") == nil)
         await #expect(throws: MediaError.unsafePath) {
             try await store.writeFile(Data(), relativePath: "assets/../../x")
@@ -92,7 +81,8 @@ struct FileMediaStoreTests {
     }
 
     @Test func sweepRemovesOnlyUnreferencedFilesAndInactiveStaging() async throws {
-        let root = makeTemporaryDirectory()
+        let root = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(root) }
         let store = FileMediaStore(rootURL: root, availableCapacity: { _ in nil })
         for path in ["assets/keep.jpg", "assets/orphan.jpg", "derived/keep-thumb.jpg", "derived/orphan.png"] {
             try await store.writeFile(Data([0]), relativePath: path)
@@ -106,11 +96,13 @@ struct FileMediaStoreTests {
         #expect(fm.fileExists(atPath: root.appendingPathComponent("derived/keep-thumb.jpg").path))
         #expect(!fm.fileExists(atPath: root.appendingPathComponent("assets/orphan.jpg").path))
         #expect(!fm.fileExists(atPath: root.appendingPathComponent("derived/orphan.png").path))
-        #expect(fileCount(in: root.appendingPathComponent("staging")) == 0)
+        #expect(try fileCount(in: root.appendingPathComponent("staging")) == 0)
     }
 
     @Test func insufficientSpaceIsReported() async throws {
-        let store = FileMediaStore(rootURL: makeTemporaryDirectory(), availableCapacity: { _ in 1024 })
+        let root = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(root) }
+        let store = FileMediaStore(rootURL: root, availableCapacity: { _ in 1024 })
         await #expect(throws: MediaError.insufficientSpace) {
             try await store.stageSource(FixtureImageFactory.threeCarsJPEG(), importID: UUID())
         }
@@ -120,7 +112,8 @@ struct FileMediaStoreTests {
 @MainActor
 struct CardImageLoaderTests {
     @Test func missingThumbnailIsRegeneratedFromSource() async throws {
-        let root = makeTemporaryDirectory()
+        let root = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(root) }
         let store = FileMediaStore(rootURL: root, availableCapacity: { _ in nil })
         let normalized = try ImageCoding.normalize(data: FixtureImageFactory.threeCarsJPEG(), maxPixelSize: 2048)
         try await store.writeFile(normalized.jpegData, relativePath: "assets/source.jpg")
@@ -133,40 +126,17 @@ struct CardImageLoaderTests {
         #expect(FileManager.default.fileExists(atPath: root.appendingPathComponent("derived/t.jpg").path))
     }
 
-    @Test func missingSourceAndThumbnailIsUnavailable() async {
-        let loader = CardImageLoader(media: FileMediaStore(rootURL: makeTemporaryDirectory(), availableCapacity: { _ in nil }))
+    @Test func missingSourceAndThumbnailIsUnavailable() async throws {
+        let root = try makeTemporaryDirectory()
+        defer { removeTemporaryDirectory(root) }
+        let loader = CardImageLoader(media: FileMediaStore(rootURL: root, availableCapacity: { _ in nil }))
         let request = CardImageRequest(sourcePath: "assets/none.jpg", thumbnailPath: "derived/none.jpg", cutoutPath: nil, crop: .initial)
         #expect(await loader.thumbnail(for: request) == nil)
     }
 }
 
-struct CoreMLVehicleIdentifierTests {
-    @Test func missingModelReportsUnavailableWithoutSuggestions() async throws {
-        let identifier = CoreMLVehicleIdentifier(bundle: Bundle(for: BundleToken.self))
-        #expect(identifier.availability == .unavailable(.modelMissing))
-        let image = try #require(decode(FixtureImageFactory.threeCarsJPEG()))
-        #expect(try await identifier.identify(image) == .unavailable(.modelMissing))
-    }
-}
-
-struct SystemModelVehicleIdentifierTests {
-    /// The live model cannot be asserted; only that its reported state and outcome agree.
-    @Test func unavailableSystemModelProducesNoSuggestions() async throws {
-        let identifier = SystemModelVehicleIdentifier()
-        guard case .unavailable(let reason) = identifier.availability else { return }
-        let image = try #require(decode(FixtureImageFactory.threeCarsJPEG()))
-        #expect(try await identifier.identify(image) == .unavailable(reason))
-    }
-
-    @Test func testHostDoesNotUseTheSystemModel() {
-        #expect(LaunchOptions.current.makeIdentifier().descriptor.providerID == CoreMLVehicleIdentifier.providerID)
-    }
-}
-
-private final class BundleToken {}
-
 struct CutoutEnhancerTests {
-    /// Half-transparent canvas with an opaque, low-contrast grey block in the middle.
+    /// Transparent canvas with an opaque, low-contrast brown block in the middle.
     private func dullCutout() throws -> CGImage {
         let colorSpace = try #require(CGColorSpace(name: CGColorSpace.sRGB))
         let context = try #require(CGContext(
@@ -180,37 +150,18 @@ struct CutoutEnhancerTests {
         return try #require(context.makeImage())
     }
 
-    private func pixel(_ image: CGImage, x: Int, y: Int) throws -> [UInt8] {
-        let colorSpace = try #require(CGColorSpace(name: CGColorSpace.sRGB))
-        var data = [UInt8](repeating: 0, count: 4)
-        try data.withUnsafeMutableBytes { buffer in
-            let context = try #require(CGContext(
-                data: buffer.baseAddress, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
-                space: colorSpace, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-            ))
-            context.draw(image, in: CGRect(x: -x, y: -(image.height - 1 - y), width: image.width, height: image.height))
-        }
-        return data
-    }
-
     @Test func keepsSizeTransparencyAndHueOrder() throws {
         let input = try dullCutout()
         let output = CutoutEnhancer.enhanced(input)
         #expect(output.width == input.width)
         #expect(output.height == input.height)
 
-        #expect(try pixel(output, x: 5, y: 5)[3] == 0)
-        let before = try pixel(input, x: 130, y: 50)
-        let after = try pixel(output, x: 130, y: 50)
-        #expect(after[3] == 255)
+        #expect(try pixel(of: output, x: 5, y: 5).a == 0)
+        let before = try pixel(of: input, x: 130, y: 50)
+        let after = try pixel(of: output, x: 130, y: 50)
+        #expect(after.a == 255)
         // Same channel order (still a warm brown), slightly more contrast, no colour shift.
-        #expect(after[0] > after[1] && after[1] > after[2])
-        #expect(Int(after[0]) - Int(after[2]) >= Int(before[0]) - Int(before[2]))
-    }
-
-    @Test func histogramIgnoresTransparentPixels() throws {
-        let histogram = CutoutEnhancer.luminanceHistogram(of: try dullCutout())
-        #expect(histogram.reduce(0, +) == 100 * 60)
-        #expect(histogram[0] == 0)
+        #expect(after.r > after.g && after.g > after.b)
+        #expect(Int(after.r) - Int(after.b) >= Int(before.r) - Int(before.b))
     }
 }

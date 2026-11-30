@@ -12,7 +12,6 @@ enum MediaError: Error, Equatable, Sendable {
 
 /// The normalized source written to an import's staging directory.
 struct StagedSource: Equatable, Sendable {
-    var importID: UUID
     var assetID: UUID
     var fileName: String
     var pixelWidth: Int
@@ -142,7 +141,6 @@ struct SpotRecord: Equatable, Sendable {
 }
 
 struct SpotBatch: Equatable, Sendable {
-    var importID: UUID
     var asset: AssetRecord
     var spots: [SpotRecord]
 }

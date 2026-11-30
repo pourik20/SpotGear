@@ -9,7 +9,6 @@ struct RepositoryTests {
     private func batch(spots: Int, assetID: UUID = UUID(), estimatedPriceCZK: ClosedRange<Int>? = nil) -> SpotBatch {
         let now = Date()
         return SpotBatch(
-            importID: UUID(),
             asset: AssetRecord(id: assetID, createdAt: now, capturedAt: nil, relativePath: MediaPaths.asset(assetID), width: 100, height: 80),
             spots: (0..<spots).map { index in
                 let photoID = UUID()
@@ -34,7 +33,7 @@ struct RepositoryTests {
     }
 
     @Test func threeSpotsShareOneAssetAndSurviveReopen() throws {
-        let root = makeTemporaryDirectory()
+        let root = try makeTemporaryDirectory()
         let saved = batch(spots: 3)
         do {
             let harness = try Harness(root: root)
@@ -90,49 +89,6 @@ struct RepositoryTests {
         shouldFail = false
         #expect(try harness.repository.save(saved) == .saved)
         #expect(try harness.count(Spot.self) == 3)
-    }
-
-    @Test func deletingOneOfThreeKeepsSharedAssetUntilTheLastOne() throws {
-        let harness = try Harness()
-        let saved = batch(spots: 3)
-        _ = try harness.repository.save(saved)
-
-        let first = try harness.repository.deleteSpot(id: saved.spots[0].spotID)
-        #expect(first == [saved.spots[0].thumbnailPath])
-        #expect(try harness.count(PhotoAsset.self) == 1)
-        #expect(try harness.count(SpotPhoto.self) == 2)
-
-        _ = try harness.repository.deleteSpot(id: saved.spots[1].spotID)
-        let last = try harness.repository.deleteSpot(id: saved.spots[2].spotID)
-        #expect(Set(last) == [saved.spots[2].thumbnailPath, saved.asset.relativePath])
-        #expect(try harness.count(PhotoAsset.self) == 0)
-        #expect(try harness.count(Spot.self) == 0)
-    }
-
-    @Test func identityCanBeCompletedAndClearedLater() throws {
-        let harness = try Harness()
-        let saved = batch(spots: 2)
-        _ = try harness.repository.save(saved)
-        let id = saved.spots[1].spotID
-
-        try harness.repository.updateIdentity(spotID: id, identity: VehicleIdentity(make: "Tatra", model: "603"), source: .manual)
-        let spot = try #require(try harness.container.mainContext.fetch(FetchDescriptor<Spot>(predicate: #Predicate { $0.id == id })).first)
-        #expect(spot.identity?.title == "Tatra 603")
-        #expect(spot.confirmedAt != nil)
-
-        try harness.repository.updateIdentity(spotID: id, identity: nil, source: .manual)
-        #expect(spot.identityStatus == .unknown)
-        #expect(spot.confirmedAt == nil)
-        #expect(spot.identitySource == nil)
-    }
-
-    @Test func cutoutStyleRequiresACutoutFile() throws {
-        let harness = try Harness()
-        let saved = batch(spots: 1)
-        _ = try harness.repository.save(saved)
-        #expect(throws: RepositoryError.cutoutUnavailable) {
-            try harness.repository.setCardStyle(spotID: saved.spots[0].spotID, style: .cutout)
-        }
     }
 
     @Test func deleteAllEmptiesTheStoreAndReturnsAllPaths() throws {

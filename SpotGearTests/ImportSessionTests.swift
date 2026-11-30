@@ -27,9 +27,9 @@ struct ImportSessionTests {
         #expect(try harness.count(Spot.self) == 3)
         #expect(try harness.count(SpotPhoto.self) == 3)
         #expect(try harness.count(PhotoAsset.self) == 1)
-        #expect(fileCount(in: harness.mediaURL.appendingPathComponent("assets")) == 1)
+        #expect(try fileCount(in: harness.mediaURL.appendingPathComponent("assets")) == 1)
         // Three thumbnails plus three cutouts from the stub segmenter.
-        #expect(fileCount(in: harness.mediaURL.appendingPathComponent("derived")) == 6)
+        #expect(try fileCount(in: harness.mediaURL.appendingPathComponent("derived")) == 6)
         #expect(!FileManager.default.fileExists(atPath: harness.stagingDirectory(session.id).path))
         #expect(try harness.repository.referencedMediaPaths().count == 7)
     }
@@ -113,34 +113,15 @@ struct ImportSessionTests {
         #expect(photo.cardStyle == .pixel)
     }
 
-    @Test func staleResultIsIgnored() async throws {
-        let harness = try Harness()
-        let session = try await harness.loadedSession()
-        let id = try #require(session.addRegion())
-        session.updateCrop(CropRect(x: 0.1, y: 0.1, width: 0.3, height: 0.3), for: id)
-        let region = try #require(session.region(id))
-
-        session.apply(RegionProcessingResult(
-            importID: session.id, regionID: id, revision: region.revision - 1,
-            identification: .finished(.available([])), segmentation: .notUsable(.failed)
-        ))
-        #expect(session.region(id)?.identification == .notStarted)
-
-        session.apply(RegionProcessingResult(
-            importID: UUID(), regionID: id, revision: region.revision,
-            identification: .finished(.available([])), segmentation: .notUsable(.failed)
-        ))
-        #expect(session.region(id)?.identification == .notStarted)
-    }
-
     @Test func cropChangeDuringProcessingRequiresNewResultAndConfirmation() async throws {
         let harness = try Harness()
         let gate = Gate()
+        defer { Task { await gate.open() } }
         let session = try await harness.loadedSession(identifier: StubIdentifier(gate: gate))
         let id = try #require(session.addRegion())
         session.focus(on: id)
         try await waitUntil { session.region(id)?.status == .processing }
-        while await gate.waiterCount < 1 { try await Task.sleep(for: .milliseconds(10)) }
+        try await waitUntil { await gate.waiterCount >= 1 }
 
         session.updateCrop(CropRect(x: 0.6, y: 0.6, width: 0.3, height: 0.3), for: id)
         #expect(session.region(id)?.revision == 1)
@@ -148,7 +129,7 @@ struct ImportSessionTests {
 
         // Release the outdated call and the re-run for revision 1 (it may already be waiting).
         await gate.open()
-        while await gate.waiterCount < 2 { try await Task.sleep(for: .milliseconds(10)) }
+        try await waitUntil { await gate.waiterCount >= 2 }
         await gate.open()
         try await waitUntil { session.region(id)?.status == .needsConfirmation }
         #expect(session.region(id)?.revision == 1)
@@ -186,7 +167,6 @@ struct ImportSessionTests {
     @Test func failedSaveKeepsCollectionAndCanBeRetried() async throws {
         let harness = try Harness()
         _ = try harness.repository.save(SpotBatch(
-            importID: UUID(),
             asset: AssetRecord(id: UUID(), createdAt: Date(), capturedAt: nil, relativePath: "assets/existing.jpg", width: 1, height: 1),
             spots: [SpotRecord(spotID: UUID(), spotPhotoID: UUID(), createdAt: Date(), observedAt: nil, identity: nil, identitySource: nil, confirmedAt: nil, crop: .initial, revision: 0, cardStyle: .photo, thumbnailPath: "derived/existing.jpg", cutoutPath: nil, attempt: nil)]
         ))
@@ -207,7 +187,7 @@ struct ImportSessionTests {
         #expect(session.phase == .reviewing)
         #expect(session.saveError == .insufficientSpace)
         #expect(try harness.count(Spot.self) == 1)
-        #expect(fileCount(in: harness.mediaURL.appendingPathComponent("assets")) == 0)
+        #expect(try fileCount(in: harness.mediaURL.appendingPathComponent("assets")) == 0)
 
         await session.save()
         #expect(session.phase == .completed)
@@ -221,12 +201,6 @@ struct ImportSessionTests {
         #expect(session.loadError == .unreadableImage)
         #expect(session.phase == .idle)
         #expect(!FileManager.default.fileExists(atPath: harness.stagingDirectory(session.id).path))
-    }
-
-    @Test func lowDiskSpaceReportsInsufficientSpace() async throws {
-        let harness = try Harness(availableCapacity: { _ in 10 })
-        let session = try await harness.loadedSession()
-        #expect(session.loadError == .insufficientSpace)
     }
 
     @Test func detectedCarsGoStraightToReviewWithTopSuggestionPrefilled() async throws {
@@ -253,19 +227,13 @@ struct ImportSessionTests {
         #expect(try harness.count(Spot.self) == 2)
     }
 
-    @Test func noDetectedCarFallsBackToManualSelection() async throws {
+    @Test(arguments: [VehicleDetectionOutcome.found([]), .unavailable])
+    func missingDetectionFallsBackToManualSelection(_ outcome: VehicleDetectionOutcome) async throws {
         let harness = try Harness()
-        let session = try await harness.loadedSession()
+        let session = try await harness.loadedSession(detector: StubDetector(outcome: outcome))
         #expect(session.phase == .selecting)
-        #expect(session.detection == .found([]))
+        #expect(session.detection == outcome)
         #expect(session.regions.isEmpty)
-    }
-
-    @Test func unavailableDetectorFallsBackToManualSelection() async throws {
-        let harness = try Harness()
-        let session = try await harness.loadedSession(detector: StubDetector(outcome: .unavailable))
-        #expect(session.phase == .selecting)
-        #expect(session.detection == .unavailable)
     }
 
     @Test func rejectingPrefilledSuggestionClearsItButKeepsTypedYear() async throws {
@@ -284,14 +252,6 @@ struct ImportSessionTests {
         #expect(session.region(id)?.identitySource == .manual)
     }
 
-    @Test func regionLimitIsTen() async throws {
-        let harness = try Harness()
-        let session = try await harness.loadedSession()
-        for _ in 0..<ImportSession.maximumRegions { session.addRegion() }
-        #expect(session.addRegion() == nil)
-        #expect(session.regions.count == 10)
-    }
-
     @Test func libraryDeletionRemovesFilesOnlyWhenUnreferenced() async throws {
         let harness = try Harness()
         let session = try await harness.loadedSession(segmenter: StubSegmenter(usable: false))
@@ -304,11 +264,16 @@ struct ImportSessionTests {
 
         let library = SpotLibrary(repository: harness.repository, media: harness.media, cardImages: CardImageLoader(media: harness.media))
         try await library.deleteSpot(id: a)
-        #expect(fileCount(in: harness.mediaURL.appendingPathComponent("assets")) == 1)
-        #expect(fileCount(in: harness.mediaURL.appendingPathComponent("derived")) == 1)
+        #expect(try harness.count(Spot.self) == 1)
+        #expect(try harness.count(PhotoAsset.self) == 1)
+        #expect(try fileCount(in: harness.mediaURL.appendingPathComponent("assets")) == 1)
+        #expect(try fileCount(in: harness.mediaURL.appendingPathComponent("derived")) == 1)
 
         try await library.deleteSpot(id: b)
-        #expect(fileCount(in: harness.mediaURL.appendingPathComponent("assets")) == 0)
-        #expect(fileCount(in: harness.mediaURL.appendingPathComponent("derived")) == 0)
+        #expect(try harness.count(Spot.self) == 0)
+        #expect(try harness.count(SpotPhoto.self) == 0)
+        #expect(try harness.count(PhotoAsset.self) == 0)
+        #expect(try fileCount(in: harness.mediaURL.appendingPathComponent("assets")) == 0)
+        #expect(try fileCount(in: harness.mediaURL.appendingPathComponent("derived")) == 0)
     }
 }

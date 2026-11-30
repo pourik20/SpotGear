@@ -22,9 +22,6 @@ extension SchemaV3.Spot {
         identity?.title ?? String(localized: "Unknown Car")
     }
 
-    /// Observation date when known, otherwise the date the spot was added.
-    var displayDate: Date { observedAt ?? createdAt }
-
     var estimatedPriceCZK: ClosedRange<Int>? {
         get {
             guard let lower = estimatedPriceLowerCZK, let upper = estimatedPriceUpperCZK,
