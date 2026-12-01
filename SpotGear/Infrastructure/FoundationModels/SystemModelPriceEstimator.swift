@@ -3,7 +3,7 @@ import Foundation
 import FoundationModels
 #endif
 
-/// Asks the on-device system model for a used-price range (ADR 0006).
+/// Asks the on-device system model for a used-price range.
 /// The model answers in euros and picks a market segment first; asking in CZK produced
 /// prices off by an order of magnitude (a Ferrari 488 for 180 000 CZK).
 struct SystemModelPriceEstimator: VehiclePriceEstimator {
@@ -37,7 +37,7 @@ extension SystemModelPriceEstimator {
         var upperUsedEUR: Int
     }
 
-    // Calibration examples measured with `fm respond` on macOS 27; see ADR 0006.
+    // Calibration examples measured with `fm respond` on macOS 27.
     private static let instructions = """
         You are a European car market expert. Classify the car, then estimate its prices in euros. \
         Typical new prices by segment:

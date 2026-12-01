@@ -33,7 +33,7 @@ Hlavní hodnota je radost z objevování, přehledná historie a kvalitní preze
 
 ### Explicitní non-goals
 
-MVP neobsahuje 3D rekonstrukci, generování dalších pohledů, vlastní trénování modelu, kompletní automobilový katalog, živou detekci ve videu, cloud, účet, mapy, polohu, SPZ/OCR, sociální síť ani monetizaci. Produkt neslouží k identifikaci majitele vozidla, ověřování identity konkrétního vozu ani k určování ceny konkrétního kusu nebo autenticity. Orientační rozpětí z katalogu popisuje typ auta ([ADR 0004](../Docs/ADR/0004-detekce-aut-a-katalog-cen.md)).
+MVP neobsahuje 3D rekonstrukci, generování dalších pohledů, vlastní trénování modelu, kompletní automobilový katalog, živou detekci ve videu, cloud, účet, mapy, polohu, SPZ/OCR, sociální síť ani monetizaci. Produkt neslouží k identifikaci majitele vozidla, ověřování identity konkrétního vozu ani k určování ceny konkrétního kusu nebo autenticity. Orientační odhad ceny popisuje typ auta, ne konkrétní kus.
 
 „Bez placeného API“ znamená bez povinných poplatků za inference a bez serverové závislosti. Neznamená nulové náklady na zařízení, vývoj, případnou distribuci či získání licencovaných dat a modelů.
 
@@ -130,7 +130,7 @@ Souborový systém a SwiftData nemají společnou transakci. Nejprve připravit 
 
 ## 7. Vizuální směr a accessibility
 
-RPG rozhraní inspirované Codédexem ([ADR 0003](../Docs/ADR/0003-rpg-design-a-pixel-art.md)): tmavá paleta, pixelové nadpisy a popisky, panely se stupňovitými rohy, segmentové progress bary a generované pixelové scény. Delší text zůstává v systémovém písmu. Karty aut jsou hlavní obsah; žádné přeplněné dashboardy ani falešné skenery. Gamifikace (XP, úrovně, výzvy) odráží jen skutečně uložené údaje.
+RPG rozhraní inspirované Codédexem: tmavá paleta, pixelové nadpisy a popisky, panely se stupňovitými rohy, segmentové progress bary a generované pixelové scény. Delší text zůstává v systémovém písmu. Karty aut jsou hlavní obsah; žádné přeplněné dashboardy ani falešné skenery. Gamifikace (XP, úrovně, výzvy) odráží jen skutečně uložené údaje.
 
 Kolekce používá hlavičku s úrovní a adaptivní mřížku karet s poměrem obrázku 4:3, názvem a datem. Detail má velkou kartu, přepínač vzhledu, průzkum údajů, zobrazení zdroje a jasné úpravy. Podporovat tmavý vzhled, Dynamic Type a Reduce Motion. Text se nesmí ztratit kvůli pevným výškám.
 
@@ -167,7 +167,7 @@ SpotGear/
 SpotGearTests/                  # pravidla, geometrie, pipeline, persistence
 SpotGearUITests/                # hlavní scénáře, přístupnost
 TestFixtures/                  # legální testovací snímky a metadata
-Docs/                          # ADR, profilování, model card
+Docs/                          # logo, app icon, screenshoty, brand logos
 ```
 
 Názvy jsou vodítko; nevytvářet prázdné vrstvy ani soubor pro každý triviální typ. V první verzi nejsou potřeba samostatné Swift packages.

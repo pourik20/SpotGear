@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Docs/app-icon.png" width="112" alt="SpotGear app icon">
+  <img src="Docs/logo.png" width="160" alt="SpotGear logo">
 </p>
 
 <h1 align="center">SpotGear</h1>
@@ -39,22 +39,22 @@ Capture a car or import a photo, review its suggested identity, and save it to y
 <table>
   <tr>
     <td align="center" valign="top" width="25%">
-      <a href="Docs/Screenshots/garage.jpg"><img src="Docs/Screenshots/garage.jpg" width="210" alt="SpotGear garage with a pixel landscape, Car Hunter rank, level 6 and XP progress"></a><br>
+      <a href="Docs/Screenshots/garage.png"><img src="Docs/Screenshots/garage.png" width="210" alt="SpotGear garage with a pixel landscape, Car Hunter rank, level 6 and XP progress"></a><br>
       <strong>Your garage</strong><br>
       <sub>A home for every discovery.</sub>
     </td>
     <td align="center" valign="top" width="25%">
-      <a href="Docs/Screenshots/car-detail.jpg"><img src="Docs/Screenshots/car-detail.jpg" width="210" alt="Rolls-Royce Phantom detail with Studio card style, confirmed identification and an estimated used price"></a><br>
+      <a href="Docs/Screenshots/car-detail.png"><img src="Docs/Screenshots/car-detail.png" width="210" alt="Rolls-Royce Phantom detail with Studio card style, confirmed identification and an estimated used price"></a><br>
       <strong>Collectible cards</strong><br>
       <sub>Three ways to show each car.</sub>
     </td>
     <td align="center" valign="top" width="25%">
-      <a href="Docs/Screenshots/import-review.jpg"><img src="Docs/Screenshots/import-review.jpg" width="210" alt="Import review showing a confirmed Lamborghini Huracan, its price estimate and a Legendary 400 XP reward"></a><br>
+      <a href="Docs/Screenshots/import-review.png"><img src="Docs/Screenshots/import-review.png" width="210" alt="Import review showing a confirmed Lamborghini Huracan, its price estimate and a Legendary 400 XP reward"></a><br>
       <strong>Review & save</strong><br>
       <sub>You confirm every identity.</sub>
     </td>
     <td align="center" valign="top" width="25%">
-      <a href="Docs/Screenshots/quests.jpg"><img src="Docs/Screenshots/quests.jpg" width="210" alt="Quest progress with completed First Spot and Three Makes goals and more collection challenges"></a><br>
+      <a href="Docs/Screenshots/quests.png"><img src="Docs/Screenshots/quests.png" width="210" alt="Quest progress with completed First Spot and Three Makes goals and more collection challenges"></a><br>
       <strong>Keep exploring</strong><br>
       <sub>Small goals. A growing garage.</sub>
     </td>
@@ -65,10 +65,10 @@ Capture a car or import a photo, review its suggested identity, and save it to y
 
 ## Features
 
-| Capture & collect | Make it yours |
-| :--- | :--- |
-| **Multiple cars, one photo** — Capture or import a photo and select up to 10 cars from it. | **Three card styles** — Keep the photo, create a studio cutout, or render it as pixel art locally. |
-| **On-device identification** — Review suggested makes and models, or enter details manually. | **A personal garage** — Search your collection, save favorites, add notes, and refine vehicle details. |
+| Capture & collect                                                                                        | Make it yours                                                                                                      |
+| :------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------- |
+| **Multiple cars, one photo** — Capture or import a photo and select up to 10 cars from it.               | **Three card styles** — Keep the photo, create a studio cutout, or render it as pixel art locally.                 |
+| **On-device identification** — Review suggested makes and models, or enter details manually.             | **A personal garage** — Search your collection, save favorites, add notes, and refine vehicle details.             |
 | **On-device price estimates** — Estimate used-price ranges with Apple Intelligence on supported devices. | **Progress with every spot** — Earn XP, climb ranks, complete quests, and discover rarities from Common to Mythic. |
 
 <details>
@@ -111,11 +111,11 @@ For the SwiftUI preview, open `SpotGear/App/RootView.swift`, enable **Editor →
 
 Built with native Apple frameworks and **no external dependencies**.
 
-| Layer | Responsibility |
-| :--- | :--- |
-| **SwiftUI** | App screens, navigation, and the pixel-inspired design system |
-| **SwiftData** | Local collection storage and schema migrations |
-| **Vision** | Car detection and foreground segmentation for studio cutouts |
+| Layer                  | Responsibility                                                                 |
+| :--------------------- | :----------------------------------------------------------------------------- |
+| **SwiftUI**            | App screens, navigation, and the pixel-inspired design system                  |
+| **SwiftData**          | Local collection storage and schema migrations                                 |
+| **Vision**             | Car detection and foreground segmentation for studio cutouts                   |
 | **Apple Intelligence** | On-device vehicle identification and used-price estimates on supported devices |
 
 ```text
@@ -131,7 +131,7 @@ SpotGearTests/        Unit and integration tests
 SpotGearUITests/      End-to-end collection workflows
 ```
 
-Product notes and architectural decisions (in Czech): [Project overview](SpotGear/PROJECT.md) · [MVP scope](SpotGear/MVP.md) · [ADRs](Docs/ADR/).
+Product notes (in Czech): [Project overview](SpotGear/PROJECT.md) · [MVP scope](SpotGear/MVP.md).
 
 ## Testing
 

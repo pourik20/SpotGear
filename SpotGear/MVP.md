@@ -8,9 +8,9 @@ Postav nativní iOS aplikaci, ve které lze bez internetu vyfotit/importovat fot
 
 MVP musí být dokončitelné **bez externího modelu, API klíče, serveru a účtu**. Lokální Vision segmentace je reálná součást implementace s fallbackem. Konkrétní Core ML klasifikátor značek/modelů není dodán a jeho získání ani trénování není podmínkou dokončení. Implementuj integrační adaptér a pravdivý stav nedostupnosti; nevydávej ruční režim za automatické rozpoznávání.
 
-Automatická detekce aut a lokální katalog cen rozšiřují původní rozsah, viz [ADR 0004](../Docs/ADR/0004-detekce-aut-a-katalog-cen.md).
+Automatická detekce aut a odhad ceny systémovým modelem rozšiřují původní rozsah.
 
-Tento dokument je závazný pro rozsah. PROJECT.md definuje význam pojmů a budoucí směr. Pokud implementace odhalí konflikt, zaznamenej rozhodnutí do krátkého ADR a zachovej offline funkčnost, data a možnost ruční opravy.
+Tento dokument je závazný pro rozsah. PROJECT.md definuje význam pojmů a budoucí směr. Pokud implementace odhalí konflikt, zaznamenej rozhodnutí do dokumentace a zachovej offline funkčnost, data a možnost ruční opravy.
 
 ## 2. Technický základ
 
@@ -202,7 +202,7 @@ V1 nemá předchozí produkční schéma. Ověř její uložení a opětovné ot
 
 ## 12. Definition of Done a předání
 
-Odevzdej zdrojový projekt, README s otevřením/buildem/testy, seznam podporovaných zařízení/OS podle skutečného ověření, krátké ADR, stav všech AC a známá omezení. Uveď přesně, zda je přítomen reálný klasifikátor, nebo běží ruční identifikace s lokální segmentací.
+Odevzdej zdrojový projekt, README s otevřením/buildem/testy, seznam podporovaných zařízení/OS podle skutečného ověření, stav všech AC a známá omezení. Uveď přesně, zda je přítomen reálný klasifikátor, nebo běží ruční identifikace s lokální segmentací.
 
 README vysvětlí, že není třeba API klíč, jak fungují fallbacky, kde jsou ukládána data, že odinstalace může odstranit sbírku a že lokální data mohou být zahrnuta do systémové zálohy. Přilož ukázky hlavních obrazovek z reálného běhu, nikoli jen previews.
 
